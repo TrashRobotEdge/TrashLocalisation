@@ -31,7 +31,7 @@ Autonomous Systems project (Université Côte d'Azur, G. Rocher). Edge AI counte
 
 Our workspace is `~/trash_ws` (set `WS` for another path, no spaces). The course labs use `~/ros2_ws` and `~/turtlebot3_ws`: keep them, but stop sourcing them in `~/.bashrc`, their turtlebot3 packages hide our pinned ones. `setup.sh` warns about it. Installed in `~/ros2_ws` before 01/12? Re-run `setup.sh` (it builds `~/trash_ws`), or keep the old one with `WS=~/ros2_ws`.
 
-**Why a venv:** EdgeTrash needs numpy 2, the apt `cv_bridge`/OpenCV need numpy 1 ([ADR 0002](docs/decisions/0002-ros-python-env.md)). Our nodes get the venv's python through their shebang, nothing to activate. After changing a `package.xml` or `setup.py`: `cd ~/trash_ws && source .venv/bin/activate && python -m colcon build --symlink-install`.
+**Why a venv:** EdgeTrash needs numpy 2, the apt `cv_bridge`/OpenCV need numpy 1 ([ADR 0002](docs/decisions/0002-ros-python-env.md)). Our nodes get the venv's python through their shebang, nothing to activate. After changing a `package.xml` or `setup.py`: re-run `scripts/setup.sh`. A build from your own shell bakes any workspace it sources into ours (#53).
 
 ## Run
 ```bash
@@ -40,7 +40,7 @@ ros2 launch trash_bringup sim.launch.py variant:=hsv-red   # colour threshold: d
 ```
 Arguments: `variant` (EdgeTrash `models/manifest.yaml`), `world` (file in `trash_description/worlds`), `rviz:=true`. What you should see: [DEMO.md](DEMO.md).
 
-Tests and lint (with the workspace sourced): `~/trash_ws/.venv/bin/python -m pytest` · `pre-commit run --all-files`.
+Tests and lint (with the workspace sourced): `~/trash_ws/.venv/bin/python -m pytest` · `~/trash_ws/.venv/bin/pre-commit run --all-files`.
 
 ## Docs
 - [Architecture & interfaces](docs/architecture.md) · [Decisions (ADRs)](docs/decisions/) · [Problems log](docs/problems.md) · [Sprint journal](docs/journal/)
