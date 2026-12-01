@@ -65,3 +65,9 @@ One entry per real problem. The professor grades the **diagnosis and alternative
 - **Diagnosis:** the professor's README and the FSM lab use `~/ros2_ws`, with the same 4 clones we pin, and build it with a plain `colcon build`. We built the whole folder with the venv's python, and a plain lab build does the reverse: our nodes get `#!/usr/bin/python3`, which has no `edgetrash` (reproduced in a throwaway workspace). Same file, two more traps (reproduced): a `src/TrashLocalisation` link to an old clone was kept (while printing "linked from" the new one), a dangling one made `ln` fail. And a workspace path with a space breaks every node: setuptools writes `#!"/path with space/python"`, which Linux can't run (`bad interpreter`). A clone in a folder with spaces is fine.
 - **Alternatives:** keep `~/ros2_ws` and build only our repos (`--base-paths`), but a plain lab build still rewrites our shebangs · our own workspace.
 - **Chosen:** our own `~/trash_ws`, because then nothing is shared with the labs. `setup.sh` points the link at the clone that runs it and refuses a `WS` with a space.
+
+### 2026-12-01: `setup.sh` needs a logged-in `gh` (#58)
+- **Symptom:** setup stops at "gh is missing or not logged in", or on an old `gh` flag (#51).
+- **Diagnosis:** we used `gh` for the EdgeTrash clone and the `models-v1` download because the repos were private. They are public now: `git clone https://…` and the release URL work with no token (checked).
+- **Alternatives:** keep `gh` and document its install from GitHub's apt repo · `git` + `curl`.
+- **Chosen:** `git` + `curl`, because they need no account and no recent version. `curl` is in the apt list.

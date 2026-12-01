@@ -16,10 +16,10 @@ Autonomous Systems project (Université Côte d'Azur, G. Rocher). Edge AI counte
 | `trash_bringup` | One-command launch (sim; real robot later) | ament_python |
 
 ## Install (Ubuntu 22.04, ROS2 Humble, CycloneDDS)
-1. ROS2 Humble ([professor's README](https://github.com/gerald-rocher/Turtlebot3#readme), "Install ROS2 Humble") and `gh auth login`.
+1. ROS2 Humble ([professor's README](https://github.com/gerald-rocher/Turtlebot3#readme), "Install ROS2 Humble") and git (`sudo apt install git`). No GitHub login needed: both repos are public.
 2. Clone and run the setup script (asks for sudo once, for apt):
    ```bash
-   mkdir -p ~/trash_ws/src && cd ~/trash_ws/src && gh repo clone TrashRobotEdge/TrashLocalisation
+   mkdir -p ~/trash_ws/src && cd ~/trash_ws/src && git clone https://github.com/TrashRobotEdge/TrashLocalisation.git
    TrashLocalisation/scripts/setup.sh   # then open a new shell
    ```
 

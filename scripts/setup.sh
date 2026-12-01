@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One-command setup of the TrashLocalisation workspace (sim + edgetrash).
-# Needs: Ubuntu 22.04, ROS2 Humble, gh logged in (`gh auth login`).
+# Needs: Ubuntu 22.04, ROS2 Humble.
 # Safe to re-run: every step skips what is already done. Only the apt step asks for sudo.
 set -euo pipefail
 
@@ -26,7 +26,7 @@ SOURCES=(  # url  commit  folder in $WS/src
 )
 # The professor's list (his README) + what our packages need.
 APT=(
-  git build-essential python3-venv python3-colcon-common-extensions
+  git curl build-essential python3-venv python3-colcon-common-extensions
   ros-humble-rmw-cyclonedds-cpp ros-humble-ros-gz
   ros-humble-cartographer ros-humble-cartographer-ros ros-humble-navigation2 ros-humble-nav2-bringup
   ros-humble-vision-msgs
@@ -36,7 +36,6 @@ say() { printf '\n== %s\n' "$*"; }
 
 case "$WS" in *" "*) echo "WS='$WS' has a space: ROS nodes can't start from there (problems.md). Use a path without spaces."; exit 1 ;; esac
 [ -f /opt/ros/humble/setup.bash ] || { echo "ROS2 Humble not found: install it first (professor's README)."; exit 1; }
-gh auth status >/dev/null 2>&1 || { echo "gh is missing or not logged in: run 'gh auth login' first."; exit 1; }
 
 say "apt packages"
 missing=()
@@ -70,7 +69,7 @@ esac
 
 say "EdgeTrash in $EDGETRASH_DIR"
 if [ ! -d "$EDGETRASH_DIR/.git" ]; then
-  gh repo clone TrashRobotEdge/EdgeTrash "$EDGETRASH_DIR" -- -q
+  git clone -q https://github.com/TrashRobotEdge/EdgeTrash.git "$EDGETRASH_DIR"
   git -C "$EDGETRASH_DIR" -c advice.detachedHead=false checkout -q "$EDGETRASH_PIN"
 elif ! git -C "$EDGETRASH_DIR" merge-base --is-ancestor "$EDGETRASH_PIN" HEAD; then
   echo "WARNING: your EdgeTrash checkout doesn't contain ${EDGETRASH_PIN:0:7}. Left as is (your branch)."
@@ -86,9 +85,11 @@ say "model files ($MODEL_RELEASE)"
 FILES=$EDGETRASH_DIR/models/files
 if (cd "$FILES" 2>/dev/null && sha256sum -c --quiet SHA256SUMS >/dev/null 2>&1); then
   echo "already there, checksums ok"
-else  # via a temp dir: Ubuntu's gh 2.4.0 has no --skip-existing/--clobber (problems.md)
+else  # public release: curl, no gh (problems.md). Via a temp dir, so a failed download leaves nothing behind
   tmp=$(mktemp -d)
-  gh release download "$MODEL_RELEASE" -R TrashRobotEdge/EdgeTrash -D "$tmp"
+  url=https://github.com/TrashRobotEdge/EdgeTrash/releases/download/$MODEL_RELEASE
+  curl -fsSL --retry 3 "$url/SHA256SUMS" -o "$tmp/SHA256SUMS"
+  for f in $(awk '{print $2}' "$tmp/SHA256SUMS"); do curl -fL --retry 3 "$url/$f" -o "$tmp/$f"; done
   (cd "$tmp" && sha256sum -c SHA256SUMS)
   mkdir -p "$FILES" && mv "$tmp"/* "$FILES"/ && rmdir "$tmp"
 fi
