@@ -41,3 +41,9 @@ One entry per real problem. The professor grades the **diagnosis and alternative
 - **Diagnosis:** VirtualBox gives no 3D acceleration (`VMware: No 3D enabled`), OpenGL is `llvmpipe` (software). Two cameras + a GPU lidar are rendered on the CPU.
 - **Alternatives:** enable 3D acceleration in VirtualBox · native/dual-boot Ubuntu · lower camera rate/resolution in the sim.
 - **Chosen:** none yet. The loop still works, just slowly. Everyone reports their RTF in #1, then we decide.
+
+### 2026-12-01: `setup.sh` stops at the model download on a teammate's VM (#51)
+- **Symptom:** `unknown flag: --skip-existing`, then `Package 'trash_bringup' not found` (the build step never ran).
+- **Diagnosis:** Ubuntu 22.04's own `gh` package is 2.4.0, which doesn't have the flag. GitHub's apt repo has the current `gh`. Same VM: `~/.bashrc` also sourced the labs' `~/turtlebot3_ws`, whose turtlebot3 packages would hide our pinned ones.
+- **Alternatives:** require a recent `gh` (version check) · avoid the flag.
+- **Chosen:** avoid it, because then any `gh` works: skip if the checksums pass, else download into a temp dir. `setup.sh` now also warns about other sourced workspaces and `~/.bashrc` values that differ from ours.

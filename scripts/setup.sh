@@ -77,8 +77,15 @@ touch "$VENV/COLCON_IGNORE"
 "$VENV/bin/pip" install -q -e "$EDGETRASH_DIR[onnx,dev]"
 
 say "model files ($MODEL_RELEASE)"
-gh release download "$MODEL_RELEASE" -R TrashRobotEdge/EdgeTrash -D "$EDGETRASH_DIR/models/files" --skip-existing
-(cd "$EDGETRASH_DIR/models/files" && sha256sum -c SHA256SUMS)
+FILES=$EDGETRASH_DIR/models/files
+if (cd "$FILES" 2>/dev/null && sha256sum -c --quiet SHA256SUMS >/dev/null 2>&1); then
+  echo "already there, checksums ok"
+else  # via a temp dir: Ubuntu's gh 2.4.0 has no --skip-existing/--clobber (problems.md)
+  tmp=$(mktemp -d)
+  gh release download "$MODEL_RELEASE" -R TrashRobotEdge/EdgeTrash -D "$tmp"
+  (cd "$tmp" && sha256sum -c SHA256SUMS)
+  mkdir -p "$FILES" && mv "$tmp"/* "$FILES"/ && rmdir "$tmp"
+fi
 
 say "build (python -m colcon, so our nodes run with the venv's python)"
 set +u  # ROS setup scripts read unset variables
@@ -91,13 +98,26 @@ say "pre-commit hooks"
 (cd "$REPO" && "$VENV/bin/pre-commit" install)
 
 say "~/.bashrc"
+touch ~/.bashrc
 add_line() {  # pattern line: append line unless a line matching pattern exists
-  grep -q -- "$1" ~/.bashrc 2>/dev/null || { echo "$2" >>~/.bashrc; echo "added: $2"; }
+  grep -q -- "$1" ~/.bashrc || { echo "$2" >>~/.bashrc; echo "added: $2"; }
+}
+add_var() {  # name value: append the export, or warn if ~/.bashrc sets another value (the last one wins)
+  local last
+  last=$({ grep -E "^\s*export $1=" ~/.bashrc || true; } | tail -1 | sed -E 's/^\s*//; s/["'\'']//g')
+  if [ -z "$last" ]; then
+    echo "export $1=$2" >>~/.bashrc && echo "added: export $1=$2"
+  elif [ "$last" != "export $1=$2" ]; then
+    echo "WARNING: ~/.bashrc has '$last', we need $2. Fix it by hand."
+  fi
 }
 add_line "/opt/ros/humble/setup.bash" "source /opt/ros/humble/setup.bash"
-add_line "RMW_IMPLEMENTATION=" "export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp"
+add_var RMW_IMPLEMENTATION rmw_cyclonedds_cpp
 add_line "${WS#"$HOME"/}/install/setup.bash" "source $WS/install/setup.bash"
-add_line "TURTLEBOT3_MODEL=" "export TURTLEBOT3_MODEL=burger"
-add_line "PROJECT_MODEL=" "export PROJECT_MODEL=turtlebot3_burger_oak_d_pro"
+add_var TURTLEBOT3_MODEL burger
+add_var PROJECT_MODEL turtlebot3_burger_oak_d_pro
+# Another workspace (e.g. the labs' ~/turtlebot3_ws) has its own turtlebot3 packages, which hide our pinned ones
+others=$(grep -nE '^\s*(source|\.)\s+\S*/install/(local_)?setup\.(bash|sh)' ~/.bashrc | grep -v "${WS#"$HOME"/}/install/" || true)
+[ -z "$others" ] || printf 'WARNING: ~/.bashrc sources another workspace. Comment these lines out:\n%s\n' "$others"
 
 say "done. Open a new shell, then see README > Run."

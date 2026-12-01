@@ -29,6 +29,8 @@ Autonomous Systems project (Université Côte d'Azur, G. Rocher). Edge AI counte
 - EdgeTrash at a pinned commit (`~/EdgeTrash`, or set `EDGETRASH_DIR`), installed in the venv `~/ros2_ws/.venv`, model from the `models-v1` release, checksum checked
 - `python -m colcon build`, pre-commit hooks, `~/.bashrc` lines
 
+Did the course labs? Stop sourcing your old workspace (e.g. `~/turtlebot3_ws`) in `~/.bashrc`: its turtlebot3 packages hide our pinned ones. `setup.sh` warns about it.
+
 **Why a venv:** EdgeTrash needs numpy 2, the apt `cv_bridge`/OpenCV need numpy 1 ([ADR 0002](docs/decisions/0002-ros-python-env.md)). Our nodes get the venv's python through their shebang, nothing to activate. After changing a `package.xml` or `setup.py`: `cd ~/ros2_ws && source .venv/bin/activate && python -m colcon build --symlink-install`.
 
 ## Run
