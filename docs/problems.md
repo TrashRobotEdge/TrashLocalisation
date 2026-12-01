@@ -53,3 +53,9 @@ One entry per real problem. The professor grades the **diagnosis and alternative
 - **Diagnosis:** colcon writes the workspaces sourced at build time into `install/setup.bash`. Reproduced: an overlay built with a throwaway underlay sourced chains it, and one built after `unset AMENT_PREFIX_PATH CMAKE_PREFIX_PATH COLCON_PREFIX_PATH PYTHONPATH LD_LIBRARY_PATH` chains only `/opt/ros/humble`.
 - **Alternatives:** tell people to build from a clean shell · clean the variables in `setup.sh`.
 - **Chosen:** clean them in `setup.sh`, because nobody has to remember anything.
+
+### 2026-12-01: `approach` dies on Ctrl+C and never sends its stop (#54)
+- **Symptom:** on Ctrl+C, `[approach-8] process has died ... exit code 1` with `RCLError: Failed to publish: publisher's context is invalid`.
+- **Diagnosis:** rclpy's SIGINT handler shuts the context down before `main()`'s `finally:` publishes the zero Twist. Reproduced by sending SIGINT to the node alone.
+- **Alternatives:** drop the final stop · catch the error · `rclpy.init(signal_handler_options=SignalHandlerOptions.NO)` so Python's own Ctrl+C runs the `finally:` with the context still valid.
+- **Chosen:** the last one, because the stop matters on the real robot. Tested: a listener gets the zero Twist last, the node exits with 0.
