@@ -3,6 +3,8 @@
 All values come from config/detector.yaml (no defaults in code, so there is one place to change them).
 """
 
+import signal
+
 import cv2
 import numpy as np
 import rclpy
@@ -69,5 +71,6 @@ def main():
     except (KeyboardInterrupt, ExternalShutdownException):  # which one depends on timing
         pass
     finally:
+        signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ctrl+C comes twice (terminal + launch): let cleanup finish
         node.destroy_node()
         rclpy.try_shutdown()

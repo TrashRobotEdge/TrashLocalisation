@@ -5,6 +5,7 @@ Optical convention: x right, y down, z forward, metres.
 """
 
 import math
+import signal
 
 import numpy as np
 import rclpy
@@ -85,5 +86,6 @@ def main():
     except (KeyboardInterrupt, ExternalShutdownException):  # which one depends on timing
         pass
     finally:
+        signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ctrl+C comes twice (terminal + launch): let cleanup finish
         node.destroy_node()
         rclpy.try_shutdown()
