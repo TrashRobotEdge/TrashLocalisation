@@ -34,6 +34,7 @@ APT=(
 
 say() { printf '\n== %s\n' "$*"; }
 
+case "$WS" in *" "*) echo "WS='$WS' has a space: ROS nodes can't start from there (problems.md). Use a path without spaces."; exit 1 ;; esac
 [ -f /opt/ros/humble/setup.bash ] || { echo "ROS2 Humble not found: install it first (professor's README)."; exit 1; }
 gh auth status >/dev/null 2>&1 || { echo "gh is missing or not logged in: run 'gh auth login' first."; exit 1; }
 
