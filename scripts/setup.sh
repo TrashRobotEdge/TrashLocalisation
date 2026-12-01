@@ -77,8 +77,15 @@ touch "$VENV/COLCON_IGNORE"
 "$VENV/bin/pip" install -q -e "$EDGETRASH_DIR[onnx,dev]"
 
 say "model files ($MODEL_RELEASE)"
-gh release download "$MODEL_RELEASE" -R TrashRobotEdge/EdgeTrash -D "$EDGETRASH_DIR/models/files" --skip-existing
-(cd "$EDGETRASH_DIR/models/files" && sha256sum -c SHA256SUMS)
+FILES=$EDGETRASH_DIR/models/files
+if (cd "$FILES" 2>/dev/null && sha256sum -c --quiet SHA256SUMS >/dev/null 2>&1); then
+  echo "already there, checksums ok"
+else  # via a temp dir: Ubuntu's gh 2.4.0 has no --skip-existing/--clobber (problems.md)
+  tmp=$(mktemp -d)
+  gh release download "$MODEL_RELEASE" -R TrashRobotEdge/EdgeTrash -D "$tmp"
+  (cd "$tmp" && sha256sum -c SHA256SUMS)
+  mkdir -p "$FILES" && mv "$tmp"/* "$FILES"/ && rmdir "$tmp"
+fi
 
 say "build (python -m colcon, so our nodes run with the venv's python)"
 set +u  # ROS setup scripts read unset variables
