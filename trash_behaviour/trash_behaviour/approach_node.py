@@ -5,6 +5,7 @@ Target in the camera optical frame (x right, z forward) until #13 moves it to od
 """
 
 import math
+import signal
 
 import numpy as np
 import rclpy
@@ -76,6 +77,7 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
+        signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ctrl+C comes twice (terminal + launch): let cleanup finish
         node.pub.publish(Twist())  # leave the robot stopped
         node.destroy_node()
         rclpy.try_shutdown()

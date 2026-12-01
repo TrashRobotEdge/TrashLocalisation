@@ -3,10 +3,13 @@
 All values come from config/detector.yaml (no defaults in code, so there is one place to change them).
 """
 
+import signal
+
 import cv2
 import numpy as np
 import rclpy
 from edgetrash import load_variant
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from sensor_msgs.msg import Image
 from vision_msgs.msg import Detection2D, Detection2DArray, ObjectHypothesisWithPose
@@ -65,8 +68,9 @@ def main():
     node = DetectorNode()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):  # which one depends on timing
         pass
     finally:
+        signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ctrl+C comes twice (terminal + launch): let cleanup finish
         node.destroy_node()
         rclpy.try_shutdown()
