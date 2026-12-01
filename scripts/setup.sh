@@ -5,11 +5,12 @@
 set -euo pipefail
 
 REPO=$(cd "$(dirname "$0")/.." && pwd)
-WS=${WS:-$HOME/ros2_ws}
+# Our own workspace: the course labs use ~/ros2_ws, and a shared one mixes their builds with ours (problems.md)
+WS=${WS:-$HOME/trash_ws}
 VENV=$WS/.venv
-# EdgeTrash next to this repo, but never inside $WS/src: colcon would scan its venvs.
+# EdgeTrash next to this repo, but never inside a workspace's src/: colcon would scan its venvs.
 case "$REPO" in
-  "$WS"/src/*) EDGETRASH_DIR=${EDGETRASH_DIR:-$HOME/EdgeTrash} ;;
+  */src/*) EDGETRASH_DIR=${EDGETRASH_DIR:-$HOME/EdgeTrash} ;;
   *) EDGETRASH_DIR=${EDGETRASH_DIR:-$(dirname "$REPO")/EdgeTrash} ;;
 esac
 
