@@ -10,6 +10,7 @@ import numpy as np
 import rclpy
 from geometry_msgs.msg import PoseStamped, Twist
 from rclpy.node import Node
+from rclpy.signals import SignalHandlerOptions
 from sensor_msgs.msg import LaserScan
 
 GAINS = ("search_turn", "k_turn", "k_drive", "max_drive", "stop_dist", "safety_dist")
@@ -67,7 +68,8 @@ class ApproachNode(Node):
 
 
 def main():
-    rclpy.init()
+    # No rclpy SIGINT handler: it shuts the context down before the stop command below can go out
+    rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
     node = ApproachNode()
     try:
         rclpy.spin(node)
