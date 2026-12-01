@@ -4,7 +4,7 @@ The simulated world, and the launch file that puts the professor's TurtleBot3 Bu
 
 **Run:** `ros2 launch trash_description sim.launch.py [world:=cans.sdf] [rviz:=true]` (or everything with `trash_bringup`).
 
-- `worlds/cans.sdf`: the professor's empty world + one red cylinder (~33 cl can size) 1 m in front of the robot.
+- `worlds/cans.sdf`: the professor's empty world + one red cylinder (~33 cl can size) 1 m in front of the robot. Ground and sun are written inline, not `<include>`d from Fuel, so the sim starts offline. Keep new worlds that way.
 - `launch/sim.launch.py`: Gazebo (Fortress) with our world, then the professor's robot description and spawn launch files, reused as they are. Robot model `turtlebot3_burger_oak_d_pro`.
 
 Out: everything the professor's bridge publishes (`rgb_camera/image`, `depth_camera/image`, `scan`, `odom`, `tf`, `clock`…), see `docs/architecture.md`.
