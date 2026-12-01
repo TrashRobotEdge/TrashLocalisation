@@ -77,3 +77,9 @@ One entry per real problem. The professor grades the **diagnosis and alternative
 - **Diagnosis:** (1) apt-daily and unattended-upgrades hold apt's locks after boot, and `apt-get` doesn't wait. Tested on jammy's apt 2.4 with a lock held by a script: `-o DPkg::Lock::Timeout` makes `install` wait, but `update` fails at once on its own lock, with or without it. (2) setup skipped the venv when the folder existed; a venv cut short has no `pip` (reproduced with `venv --without-pip`).
 - **Alternatives:** tell people to wait and retry · wait in the script.
 - **Chosen:** wait in the script, because the user can't see why it failed: `update` is retried 6 × 20 s, `install` waits up to 10 min. The venv is remade when `bin/pip` is missing (re-running `venv` keeps what's there).
+
+### 2026-12-01: the sim needs internet on its first start (#61)
+- **Symptom:** a teammate's Gazebo window never opened. The window waits for the server's world list, and the server was waiting on downloads.
+- **Diagnosis:** `cans.sdf` `<include>`d the ground plane and the sun from Fuel (`https://fuel.gazebosim.org/...`). Reproduced with no network (`unshare -rn`) and an empty cache (`IGN_FUEL_CACHE_PATH`): `Failed to download model`, `Unable to find uri`, the world is never served. Nothing else in the launch chain downloads: the robot's meshes are `package://` files from our pinned clone, the plugins come with Gazebo.
+- **Alternatives:** pre-download in `setup.sh` (still needs internet once, and a cache that can go missing) · copy the Fuel models into our package · write both inline in the world.
+- **Chosen:** inline, because they're 30 lines of SDF and then nothing can go missing. Values copied from the cached Fuel originals (Ground Plane v5, Sun v3). Same offline test now serves the world and the cache stays empty.
