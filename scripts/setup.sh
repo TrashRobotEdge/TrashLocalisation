@@ -33,6 +33,15 @@ APT=(
 )
 
 say() { printf '\n== %s\n' "$*"; }
+apt_install() {  # right after boot apt-daily/unattended-upgrades hold apt's locks: wait instead of failing (problems.md)
+  local i
+  for i in 1 2 3 4 5 6; do  # apt-get update doesn't wait for its lock, even with Lock::Timeout (tested)
+    sudo apt-get update && break
+    [ "$i" = 6 ] && return 1
+    echo "apt-get update failed, maybe another apt is running: retrying in 20 s"; sleep 20
+  done
+  sudo apt-get -o DPkg::Lock::Timeout=600 install -y "$@"
+}
 
 case "$WS" in *" "*) echo "WS='$WS' has a space: ROS nodes can't start from there (problems.md). Use a path without spaces."; exit 1 ;; esac
 [ -f /opt/ros/humble/setup.bash ] || { echo "ROS2 Humble not found: install it first (professor's README)."; exit 1; }
@@ -43,7 +52,7 @@ for p in "${APT[@]}"; do
   dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "install ok installed" || missing+=("$p")
 done
 if [ ${#missing[@]} -gt 0 ]; then
-  sudo apt-get update && sudo apt-get install -y "${missing[@]}"
+  apt_install "${missing[@]}"
 else
   echo "all installed"
 fi
@@ -76,7 +85,7 @@ elif ! git -C "$EDGETRASH_DIR" merge-base --is-ancestor "$EDGETRASH_PIN" HEAD; t
 fi
 
 say "Python venv $VENV (system packages visible, so rclpy works)"
-[ -d "$VENV" ] || python3 -m venv --system-site-packages "$VENV"
+[ -x "$VENV/bin/pip" ] || python3 -m venv --system-site-packages "$VENV"  # bin/pip: a run stopped mid-venv leaves one without it
 touch "$VENV/COLCON_IGNORE"
 "$VENV/bin/pip" install -q pip==26.3  # Ubuntu's pip 22.0.2 can't do editable installs of EdgeTrash (problems.md)
 "$VENV/bin/pip" install -q -e "$EDGETRASH_DIR[onnx,dev]"

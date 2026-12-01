@@ -71,3 +71,9 @@ One entry per real problem. The professor grades the **diagnosis and alternative
 - **Diagnosis:** we used `gh` for the EdgeTrash clone and the `models-v1` download because the repos were private. They are public now: `git clone https://…` and the release URL work with no token (checked).
 - **Alternatives:** keep `gh` and document its install from GitHub's apt repo · `git` + `curl`.
 - **Chosen:** `git` + `curl`, because they need no account and no recent version. `curl` is in the apt list.
+
+### 2026-12-01: `setup.sh` stops on a busy apt or a half-made venv (#59)
+- **Symptom:** (1) "Could not get lock /var/lib/…/lock" when setup runs soon after booting the VM. (2) after a run stopped during the venv step, every re-run fails on a missing `.venv/bin/pip`.
+- **Diagnosis:** (1) apt-daily and unattended-upgrades hold apt's locks after boot, and `apt-get` doesn't wait. Tested on jammy's apt 2.4 with a lock held by a script: `-o DPkg::Lock::Timeout` makes `install` wait, but `update` fails at once on its own lock, with or without it. (2) setup skipped the venv when the folder existed; a venv cut short has no `pip` (reproduced with `venv --without-pip`).
+- **Alternatives:** tell people to wait and retry · wait in the script.
+- **Chosen:** wait in the script, because the user can't see why it failed: `update` is retried 6 × 20 s, `install` waits up to 10 min. The venv is remade when `bin/pip` is missing (re-running `venv` keeps what's there).
