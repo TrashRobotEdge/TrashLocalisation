@@ -85,7 +85,7 @@ elif ! git -C "$EDGETRASH_DIR" merge-base --is-ancestor "$EDGETRASH_PIN" HEAD; t
 fi
 
 say "Python venv $VENV (system packages visible, so rclpy works)"
-[ -d "$VENV" ] || python3 -m venv --system-site-packages "$VENV"
+[ -x "$VENV/bin/pip" ] || python3 -m venv --system-site-packages "$VENV"  # bin/pip: a run stopped mid-venv leaves one without it
 touch "$VENV/COLCON_IGNORE"
 "$VENV/bin/pip" install -q pip==26.3  # Ubuntu's pip 22.0.2 can't do editable installs of EdgeTrash (problems.md)
 "$VENV/bin/pip" install -q -e "$EDGETRASH_DIR[onnx,dev]"
