@@ -59,3 +59,9 @@ One entry per real problem. The professor grades the **diagnosis and alternative
 - **Diagnosis:** rclpy's SIGINT handler shuts the context down before `main()`'s `finally:` publishes the zero Twist. Reproduced by sending SIGINT to the node alone.
 - **Alternatives:** drop the final stop · catch the error · `rclpy.init(signal_handler_options=SignalHandlerOptions.NO)` so Python's own Ctrl+C runs the `finally:` with the context still valid.
 - **Chosen:** the last one, because the stop matters on the real robot. Tested: a listener gets the zero Twist last, the node exits with 0.
+
+### 2026-12-01: our workspace was also the labs' workspace (#57)
+- **Symptom:** after `setup.sh`, the labs' `py_listener` in `~/ros2_ws` ran with our venv's python (its shebang). Found while checking teammates' installs.
+- **Diagnosis:** the professor's README and the FSM lab use `~/ros2_ws`, with the same 4 clones we pin, and build it with a plain `colcon build`. We built the whole folder with the venv's python, and a plain lab build does the reverse: our nodes get `#!/usr/bin/python3`, which has no `edgetrash` (reproduced in a throwaway workspace). Same file, two more traps (reproduced): a `src/TrashLocalisation` link to an old clone was kept (while printing "linked from" the new one), a dangling one made `ln` fail. And a workspace path with a space breaks every node: setuptools writes `#!"/path with space/python"`, which Linux can't run (`bad interpreter`). A clone in a folder with spaces is fine.
+- **Alternatives:** keep `~/ros2_ws` and build only our repos (`--base-paths`), but a plain lab build still rewrites our shebangs · our own workspace.
+- **Chosen:** our own `~/trash_ws`, because then nothing is shared with the labs. `setup.sh` points the link at the clone that runs it and refuses a `WS` with a space.
