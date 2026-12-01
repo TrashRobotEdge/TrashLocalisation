@@ -7,6 +7,7 @@ import cv2
 import numpy as np
 import rclpy
 from edgetrash import load_variant
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from sensor_msgs.msg import Image
 from vision_msgs.msg import Detection2D, Detection2DArray, ObjectHypothesisWithPose
@@ -65,7 +66,7 @@ def main():
     node = DetectorNode()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):  # which one depends on timing
         pass
     finally:
         node.destroy_node()
