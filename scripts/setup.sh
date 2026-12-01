@@ -89,6 +89,8 @@ fi
 
 say "build (python -m colcon, so our nodes run with the venv's python)"
 set +u  # ROS setup scripts read unset variables
+# Build on ROS only: colcon writes any workspace sourced in this shell (e.g. the labs') into our install/setup.bash
+unset AMENT_PREFIX_PATH CMAKE_PREFIX_PATH COLCON_PREFIX_PATH PYTHONPATH LD_LIBRARY_PATH
 source /opt/ros/humble/setup.bash
 source "$VENV/bin/activate"
 set -u
