@@ -47,3 +47,9 @@ One entry per real problem. The professor grades the **diagnosis and alternative
 - **Diagnosis:** Ubuntu 22.04's own `gh` package is 2.4.0, which doesn't have the flag. GitHub's apt repo has the current `gh`. Same VM: `~/.bashrc` also sourced the labs' `~/turtlebot3_ws`, whose turtlebot3 packages would hide our pinned ones.
 - **Alternatives:** require a recent `gh` (version check) · avoid the flag.
 - **Chosen:** avoid it, because then any `gh` works: skip if the checksums pass, else download into a temp dir. `setup.sh` now also warns about other sourced workspaces and `~/.bashrc` values that differ from ours.
+
+### 2026-12-01: our `install/setup.bash` sources the labs' workspace (#53)
+- **Symptom:** none visible yet. Found while debugging a teammate's install whose shell sources `~/turtlebot3_ws`.
+- **Diagnosis:** colcon writes the workspaces sourced at build time into `install/setup.bash`. Reproduced: an overlay built with a throwaway underlay sourced chains it, and one built after `unset AMENT_PREFIX_PATH CMAKE_PREFIX_PATH COLCON_PREFIX_PATH PYTHONPATH LD_LIBRARY_PATH` chains only `/opt/ros/humble`.
+- **Alternatives:** tell people to build from a clean shell · clean the variables in `setup.sh`.
+- **Chosen:** clean them in `setup.sh`, because nobody has to remember anything.
