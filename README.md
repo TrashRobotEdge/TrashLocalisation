@@ -19,19 +19,19 @@ Autonomous Systems project (Université Côte d'Azur, G. Rocher). Edge AI counte
 1. ROS2 Humble ([professor's README](https://github.com/gerald-rocher/Turtlebot3#readme), "Install ROS2 Humble") and `gh auth login`.
 2. Clone and run the setup script (asks for sudo once, for apt):
    ```bash
-   mkdir -p ~/ros2_ws/src && cd ~/ros2_ws/src && gh repo clone TrashRobotEdge/TrashLocalisation
+   mkdir -p ~/trash_ws/src && cd ~/trash_ws/src && gh repo clone TrashRobotEdge/TrashLocalisation
    TrashLocalisation/scripts/setup.sh   # then open a new shell
    ```
 
 `scripts/setup.sh` does the rest of the professor's setup and is safe to re-run:
 - apt: Gazebo Fortress bridge, Nav2, Cartographer, CycloneDDS, `vision_msgs`
 - ROBOTIS repos + `gerald-rocher/Turtlebot3` at pinned commits (in the script)
-- EdgeTrash at a pinned commit (`~/EdgeTrash`, or set `EDGETRASH_DIR`), installed in the venv `~/ros2_ws/.venv`, model from the `models-v1` release, checksum checked
+- EdgeTrash at a pinned commit (`~/EdgeTrash`, or set `EDGETRASH_DIR`), installed in the venv `~/trash_ws/.venv`, model from the `models-v1` release, checksum checked
 - `python -m colcon build`, pre-commit hooks, `~/.bashrc` lines
 
-Did the course labs? Stop sourcing your old workspace (e.g. `~/turtlebot3_ws`) in `~/.bashrc`: its turtlebot3 packages hide our pinned ones. `setup.sh` warns about it.
+Our workspace is `~/trash_ws` (set `WS` for another path, no spaces). The course labs use `~/ros2_ws` and `~/turtlebot3_ws`: keep them, but stop sourcing them in `~/.bashrc`, their turtlebot3 packages hide our pinned ones. `setup.sh` warns about it. Installed in `~/ros2_ws` before 01/12? Re-run `setup.sh` (it builds `~/trash_ws`), or keep the old one with `WS=~/ros2_ws`.
 
-**Why a venv:** EdgeTrash needs numpy 2, the apt `cv_bridge`/OpenCV need numpy 1 ([ADR 0002](docs/decisions/0002-ros-python-env.md)). Our nodes get the venv's python through their shebang, nothing to activate. After changing a `package.xml` or `setup.py`: `cd ~/ros2_ws && source .venv/bin/activate && python -m colcon build --symlink-install`.
+**Why a venv:** EdgeTrash needs numpy 2, the apt `cv_bridge`/OpenCV need numpy 1 ([ADR 0002](docs/decisions/0002-ros-python-env.md)). Our nodes get the venv's python through their shebang, nothing to activate. After changing a `package.xml` or `setup.py`: `cd ~/trash_ws && source .venv/bin/activate && python -m colcon build --symlink-install`.
 
 ## Run
 ```bash
@@ -40,7 +40,7 @@ ros2 launch trash_bringup sim.launch.py variant:=hsv-red   # colour threshold: d
 ```
 Arguments: `variant` (EdgeTrash `models/manifest.yaml`), `world` (file in `trash_description/worlds`), `rviz:=true`. What you should see: [DEMO.md](DEMO.md).
 
-Tests and lint (with the workspace sourced): `~/ros2_ws/.venv/bin/python -m pytest` · `pre-commit run --all-files`.
+Tests and lint (with the workspace sourced): `~/trash_ws/.venv/bin/python -m pytest` · `pre-commit run --all-files`.
 
 ## Docs
 - [Architecture & interfaces](docs/architecture.md) · [Decisions (ADRs)](docs/decisions/) · [Problems log](docs/problems.md) · [Sprint journal](docs/journal/)
