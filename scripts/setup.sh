@@ -5,11 +5,12 @@
 set -euo pipefail
 
 REPO=$(cd "$(dirname "$0")/.." && pwd)
-WS=${WS:-$HOME/ros2_ws}
+# Our own workspace: the course labs use ~/ros2_ws, and a shared one mixes their builds with ours (problems.md)
+WS=${WS:-$HOME/trash_ws}
 VENV=$WS/.venv
-# EdgeTrash next to this repo, but never inside $WS/src: colcon would scan its venvs.
+# EdgeTrash next to this repo, but never inside a workspace's src/: colcon would scan its venvs.
 case "$REPO" in
-  "$WS"/src/*) EDGETRASH_DIR=${EDGETRASH_DIR:-$HOME/EdgeTrash} ;;
+  */src/*) EDGETRASH_DIR=${EDGETRASH_DIR:-$HOME/EdgeTrash} ;;
   *) EDGETRASH_DIR=${EDGETRASH_DIR:-$(dirname "$REPO")/EdgeTrash} ;;
 esac
 
@@ -33,6 +34,7 @@ APT=(
 
 say() { printf '\n== %s\n' "$*"; }
 
+case "$WS" in *" "*) echo "WS='$WS' has a space: ROS nodes can't start from there (problems.md). Use a path without spaces."; exit 1 ;; esac
 [ -f /opt/ros/humble/setup.bash ] || { echo "ROS2 Humble not found: install it first (professor's README)."; exit 1; }
 gh auth status >/dev/null 2>&1 || { echo "gh is missing or not logged in: run 'gh auth login' first."; exit 1; }
 
@@ -58,8 +60,12 @@ for s in "${SOURCES[@]}"; do
 done
 case "$REPO" in
   "$WS"/src/*) ;;
-  *) [ -e "$WS/src/TrashLocalisation" ] || ln -s "$REPO" "$WS/src/TrashLocalisation"
-     echo "TrashLocalisation linked from $REPO" ;;
+  *) link=$WS/src/TrashLocalisation
+     if [ -L "$link" ] || [ ! -e "$link" ]; then  # our link: point it at the clone running this script
+       ln -sfn "$REPO" "$link" && echo "TrashLocalisation linked from $REPO"
+     else
+       echo "WARNING: $link is a clone, not $REPO. That one gets built."
+     fi ;;
 esac
 
 say "EdgeTrash in $EDGETRASH_DIR"
