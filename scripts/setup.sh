@@ -60,8 +60,12 @@ for s in "${SOURCES[@]}"; do
 done
 case "$REPO" in
   "$WS"/src/*) ;;
-  *) [ -e "$WS/src/TrashLocalisation" ] || ln -s "$REPO" "$WS/src/TrashLocalisation"
-     echo "TrashLocalisation linked from $REPO" ;;
+  *) link=$WS/src/TrashLocalisation
+     if [ -L "$link" ] || [ ! -e "$link" ]; then  # our link: point it at the clone running this script
+       ln -sfn "$REPO" "$link" && echo "TrashLocalisation linked from $REPO"
+     else
+       echo "WARNING: $link is a clone, not $REPO. That one gets built."
+     fi ;;
 esac
 
 say "EdgeTrash in $EDGETRASH_DIR"
