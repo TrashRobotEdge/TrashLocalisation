@@ -8,7 +8,7 @@ After [Install](README.md#install-ubuntu-2204-ros2-humble-cyclonedds), in a new 
 ros2 launch trash_bringup sim.launch.py variant:=hsv-red
 ```
 What you should see:
-- Gazebo opens: the robot at the origin, a red cylinder ("can") 1 m ahead. The first start downloads the ground and sun models (internet needed once).
+- Gazebo opens: the robot at the origin, a red cylinder ("can") 1 m ahead. No internet needed: the ground and sun are written in our world file (#61).
 - The robot turns on the spot until the can is in view, drives to it and stops ~0.3 m in front (camera to can).
 - `[trash_detector]` logs every 2 s: number of detections + pre/infer/post times in ms.
 - On our dev VM (software rendering) it takes ~2 min wall time: Gazebo runs at ~0.25× real time.
