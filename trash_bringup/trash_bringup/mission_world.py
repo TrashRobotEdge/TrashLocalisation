@@ -20,6 +20,13 @@ def load_config() -> dict:
         return yaml.safe_load(f)
 
 
+def detector_max_rate() -> float:
+    """The detector's rate cap when a run doesn't set one (trash_detector/config/detector.yaml)."""
+    path = os.path.join(get_package_share_directory("trash_detector"), "config", "detector.yaml")
+    with open(path, encoding="utf-8") as f:
+        return yaml.safe_load(f)["trash_detector"]["ros__parameters"]["max_rate_hz"]
+
+
 def floor(surface_m2: float, cfg: dict) -> tuple[float, float, float, float]:
     """(x_min, y_min, x_max, y_max) of the square floor, robot at (0, 0) start_margin from the near walls."""
     side, m = math.sqrt(surface_m2), cfg["start_margin"]

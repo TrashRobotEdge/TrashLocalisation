@@ -1,6 +1,6 @@
 """One sim mission, scored (#72): launch the mission world, watch the robot, delete each can it picks up, write one CSV row.
 
-    ros2 run trash_bringup mission_run --surface 36 --cans 5 --seed 0 --out mission_runs.csv [--variant hsv-red] [--max-rate 7.5]
+    ros2 run trash_bringup mission_run --surface 36 --cans 5 --seed 0 [--out mission_runs.csv] [--variant hsv-red] [--max-rate 7.5]
 
 - Pickup = robot stopped >= pickup_s within pickup_radius of a can: the can model is deleted, like a claw would.
   A stop that long with no can near = a false pickup. Settings: config/sim_scoring.yaml.
@@ -25,7 +25,7 @@ from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from rclpy.parameter import Parameter
 
-from trash_bringup.mission_world import can_positions, load_config
+from trash_bringup.mission_world import can_positions, detector_max_rate, load_config
 
 
 def commit() -> str:
@@ -86,13 +86,15 @@ def main():
     ap.add_argument("--surface", type=float, required=True, help="floor area, m²")
     ap.add_argument("--cans", type=int, required=True)
     ap.add_argument("--seed", type=int, required=True)
-    ap.add_argument("--out", type=Path, required=True, help="CSV to append the row to")
+    ap.add_argument("--out", type=Path, default=Path("mission_runs.csv"), help="CSV to append the row to")
     ap.add_argument("--variant", default="yolov8n-coco-640-fp32-onnx")
-    ap.add_argument("--max-rate", type=float, default=0.0, help="detector rate cap, Hz (0 = every image)")
+    ap.add_argument("--max-rate", type=float, help="detector rate cap, Hz (default: trash_detector/config/detector.yaml)")
     ap.add_argument("--gui", action="store_true", help="show Gazebo (default: server only)")
     args = ap.parse_args()
     cfg = load_config()
     cans = can_positions(args.surface, args.cans, args.seed, cfg)
+    if args.max_rate is None:  # written in the row, so runs at other caps stay apart
+        args.max_rate = detector_max_rate()
     # a leftover server can't join this run. IGN_ = Gazebo Fortress; newer Gazebo: GZ_PARTITION
     env = os.environ | {"IGN_PARTITION": f"trash_mission_{os.getpid()}"}
     world = f"trash_mission_{args.surface:g}m2_{args.cans}cans_seed{args.seed}.sdf"  # the name mission.launch.py writes

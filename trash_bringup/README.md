@@ -19,8 +19,8 @@ The robot starts 0.5 m from two walls, facing +x. Distances (wall and can cleara
 **Scored runs** (#72, #73): `mission_run` launches one mission headless, deletes each can the robot stops at for 10 s (the pickup), counts stops with no can near as false pickups, and appends one row to a CSV. `mission_matrix` runs a whole list, skipping runs already finished, so it can be stopped and restarted (one chunk per night).
 
 ```bash
-ros2 run trash_bringup mission_run --surface 36 --cans 5 --seed 0 --out mission_runs.csv [--max-rate 7.5] [--gui]
-ros2 run trash_bringup mission_matrix --missions src/TrashLocalisation/trash_bringup/config/missions_short.yaml --out mission_runs.csv
+ros2 run trash_bringup mission_run --surface 36 --cans 5 --seed 0 [--max-rate 7.5] [--gui]
+ros2 run trash_bringup mission_matrix short     # then: full
 ```
 
 Row: surface, cans, seed, variant, detector rate cap, picked, missed, false pickups, sim and wall minutes, real-time factor, how it ended, commit. Never speed the sim up: the detector's latency is wall-clock, so a faster sim means a slower robot. Scoring settings: `config/sim_scoring.yaml`. Lists: `config/missions_short.yaml` (first, to trim) and `config/missions_full.yaml`; an optional `max_rate_hz: [...]` list runs each mission at every cap (#74).

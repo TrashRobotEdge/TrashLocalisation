@@ -7,6 +7,7 @@ Node settings live in each package's config/*.yaml; only the switches are launch
 
 import os
 
+import yaml
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
@@ -22,6 +23,8 @@ def config(package, name):
 def generate_launch_description():
     sim = os.path.join(get_package_share_directory("trash_description"), "launch", "sim.launch.py")
     sim_time = {"use_sim_time": True}
+    with open(config("trash_detector", "detector.yaml"), encoding="utf-8") as f:  # its value is the default: one place to change it
+        max_rate_hz = yaml.safe_load(f)["trash_detector"]["ros__parameters"]["max_rate_hz"]
 
     return LaunchDescription(
         [
@@ -30,7 +33,7 @@ def generate_launch_description():
                 default_value="yolov8n-coco-640-fp32-onnx",
                 description="edgetrash model variant (EdgeTrash models/manifest.yaml), e.g. hsv-red",
             ),
-            DeclareLaunchArgument("max_rate_hz", default_value="0.0", description="detector rate cap, 0 = every image"),
+            DeclareLaunchArgument("max_rate_hz", default_value=str(max_rate_hz), description="detector rate cap, 0 = every image"),
             DeclareLaunchArgument("world", default_value="cans.sdf"),
             DeclareLaunchArgument("rviz", default_value="false"),
             DeclareLaunchArgument("gui", default_value="true"),
