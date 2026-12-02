@@ -8,7 +8,7 @@ Best detection + depth image → where the can is, in metres.
 |---|---|
 | `/trash/detections`, `depth_camera/image` (32FC1, m) | `/trash/target` (`PoseStamped`, depth optical frame: x right, y down, z forward) |
 
-How: highest-score box above `min_score` → median of the valid depth pixels in the box → back-projected with focal length `f = (width/2) / tan(hfov/2)`. Uses the latest depth image, no time sync.
+How: highest-score box (the detector's `conf` already dropped weak ones) → median of the valid depth pixels in the box → back-projected with focal length `f = (width/2) / tan(hfov/2)`. Uses the latest depth image, no time sync.
 
 **How to change it**
 - Values, topics: `config/localizer.yaml`.
