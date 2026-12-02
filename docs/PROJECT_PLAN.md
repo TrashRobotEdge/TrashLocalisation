@@ -235,7 +235,6 @@ Estimated cost: ~18 configs × 5 reps × ~2 min ≈ 3 h of scripted runs, **beca
 | OAK power on Pi4 USB | Powered hub/Y-cable; state it in the power domain |
 | Labelling takes longer | Start in S0; train on the partial set and iterate |
 | Sim-to-real gap | Real images from day 1; a few labelled sim frames; gap measured |
-
 | Working ahead on SLAM / TVM / micro-ROS misses what the professor wants | Thin versions only; check at the January lectures; differences = discussion |
 | Covering every lecture overloads 4 weeks | "Thin but real" rule; depth slips first, lecture items are protected |
 | No microcontroller | micro-ROS in backlog; TinyML decided after 02/12 |
