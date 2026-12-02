@@ -1,0 +1,10 @@
+# Mission world (#10). The robot spawns at (0, 0) facing +x; the floor is a square of side sqrt(surface) with the
+# robot start_margin from the two near walls: lane 1 along +x, the next lanes towards +y.
+# Surfaces, can counts and the 10 s pickup come from EdgeTrash bench/mission.yaml.
+start_margin: 0.5     # m, robot to the near walls = half a 1 m lane
+wall_clearance: 0.15  # m, no can closer to a wall (the robot must be able to reach it)
+min_gap: 0.3          # m between can centres, so two cans don't count as one pickup
+robot_clearance: 0.5  # m, no can on top of the spawn point
+wall_height: 0.3      # m, above the lidar (~0.18 m) so the safety stop sees the walls
+can_radius: 0.033     # m, ~33 cl can, same red cylinder as cans.sdf
+can_length: 0.115
