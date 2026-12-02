@@ -26,7 +26,7 @@ Autonomous Systems project (Université Côte d'Azur, G. Rocher). Edge AI counte
 `scripts/setup.sh` does the rest of the professor's setup and is safe to re-run:
 - apt: Gazebo Fortress bridge, Nav2, Cartographer, CycloneDDS, `vision_msgs`
 - ROBOTIS repos + `gerald-rocher/Turtlebot3` at pinned commits (in the script)
-- EdgeTrash at a pinned commit (`~/EdgeTrash`, or set `EDGETRASH_DIR`), installed in the venv `~/trash_ws/.venv`, model from the `models-v1` release, checksum checked
+- EdgeTrash at a pinned commit (`~/EdgeTrash`, or set `EDGETRASH_DIR`), installed in the venv `~/trash_ws/.venv`, model downloaded and checked by EdgeTrash's `models/fetch.sh`
 - `python -m colcon build`, pre-commit hooks, `~/.bashrc` lines
 
 Our workspace is `~/trash_ws` (set `WS` for another path, no spaces). The course labs use `~/ros2_ws` and `~/turtlebot3_ws`: keep them, but stop sourcing them in `~/.bashrc`, their turtlebot3 packages hide our pinned ones. `setup.sh` warns about it. Installed in `~/ros2_ws` before 01/12? Re-run `setup.sh` (it builds `~/trash_ws`), or keep the old one with `WS=~/ros2_ws`.

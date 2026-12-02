@@ -16,7 +16,7 @@ esac
 
 # Pinned commits. Bump them on purpose, in their own commit.
 EDGETRASH_PIN=91a3a59026795f2d33c35c0c8171fc6c26bab6e9  # EdgeTrash main: edgetrash lib, manifest, models/fetch.sh
-MODEL_RELEASE=models-v1                                  # EdgeTrash release with the ONNX file + SHA256SUMS
+MODEL=yolov8n-coco-640-fp32-onnx.onnx                    # file of sim.launch.py's default variant
 SOURCES=(  # url  commit  folder in $WS/src
   "https://github.com/ROBOTIS-GIT/DynamixelSDK.git 59abd67d1f16a199cf0c8608231aee6bb63a57f3 DynamixelSDK"
   "https://github.com/ROBOTIS-GIT/turtlebot3_msgs.git cdee60f7618b9ed2f85f65259c0f96e3f02b1c55 turtlebot3_msgs"
@@ -86,7 +86,7 @@ if ! edgetrash symbolic-ref -q HEAD >/dev/null; then  # detached = a pin from th
   edgetrash -c advice.detachedHead=false checkout -q "$EDGETRASH_PIN"
   echo "EdgeTrash @ ${EDGETRASH_PIN:0:7}"
 elif ! edgetrash merge-base --is-ancestor "$EDGETRASH_PIN" HEAD; then
-  echo "Your EdgeTrash branch doesn't contain ${EDGETRASH_PIN:0:7}. Pull main into it, then re-run."
+  echo "Your EdgeTrash branch doesn't contain ${EDGETRASH_PIN:0:7} (needed: models/fetch.sh). Pull main into it, then re-run."
   exit 1
 fi
 
@@ -96,18 +96,8 @@ touch "$VENV/COLCON_IGNORE"
 "$VENV/bin/pip" install -q pip==26.3  # Ubuntu's pip 22.0.2 can't do editable installs of EdgeTrash (problems.md)
 "$VENV/bin/pip" install -q -e "$EDGETRASH_DIR[onnx,dev]"
 
-say "model files ($MODEL_RELEASE)"
-FILES=$EDGETRASH_DIR/models/files
-if (cd "$FILES" 2>/dev/null && sha256sum -c --quiet SHA256SUMS >/dev/null 2>&1); then
-  echo "already there, checksums ok"
-else  # public release: curl, no gh (problems.md). Via a temp dir, so a failed download leaves nothing behind
-  tmp=$(mktemp -d)
-  url=https://github.com/TrashRobotEdge/EdgeTrash/releases/download/$MODEL_RELEASE
-  curl -fsSL --retry 3 "$url/SHA256SUMS" -o "$tmp/SHA256SUMS"
-  for f in $(awk '{print $2}' "$tmp/SHA256SUMS"); do curl -fL --retry 3 "$url/$f" -o "$tmp/$f"; done
-  (cd "$tmp" && sha256sum -c SHA256SUMS)
-  mkdir -p "$FILES" && mv "$tmp"/* "$FILES"/ && rmdir "$tmp"
-fi
+say "model file $MODEL"
+bash "$EDGETRASH_DIR/models/fetch.sh" "$MODEL"  # skips it if already there, checks the sha256
 
 say "build (python -m colcon, so our nodes run with the venv's python)"
 set +u  # ROS setup scripts read unset variables
