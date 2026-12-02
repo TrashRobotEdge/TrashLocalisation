@@ -3,7 +3,7 @@
 <package format="3">
   <name>trash_description</name>
   <version>0.0.1</version>
-  <description>TurtleBot3 + OAK-D Pro description (our extensions of the professor's URDF: camera_info, depth noise, mount pose) and the Gazebo can world.</description>
+  <description>Gazebo can world + sim launch for the professor's TurtleBot3 Burger with OAK-D Pro.</description>
   <maintainer email="trashrobotedge@users.noreply.github.com">TrashRobotEdge</maintainer>
   <license>TODO</license>
 
