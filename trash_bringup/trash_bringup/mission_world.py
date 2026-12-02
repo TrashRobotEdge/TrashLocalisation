@@ -38,7 +38,7 @@ def can_positions(surface_m2: float, n: int, seed: int, cfg: dict, attempts: int
             cans.append(p)
     if len(cans) == n:
         return cans
-    raise SystemExit(f"only {len(cans)}/{n} cans fit {cfg['min_gap']} m apart on {surface_m2:g} m2 (seed {seed})")
+    raise ValueError(f"only {len(cans)}/{n} cans fit {cfg['min_gap']} m apart on {surface_m2:g} m2 (seed {seed})")
 
 
 def box(name: str, x: float, y: float, sx: float, sy: float, h: float) -> str:

@@ -30,7 +30,7 @@ def fits(surface: float, cans: int, seed: int, cfg: dict) -> bool:
     try:
         can_positions(surface, cans, seed, cfg)
         return True
-    except SystemExit as e:
+    except ValueError as e:
         print(f"skip: {e}")
         return False
 
