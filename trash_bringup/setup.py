@@ -20,5 +20,7 @@ setup(
     maintainer_email="trashrobotedge@users.noreply.github.com",
     description="One-command launch files (sim, later real).",
     license="TODO",
-    entry_points={"console_scripts": ["mission_run = trash_bringup.mission_run:main"]},
+    entry_points={
+        "console_scripts": ["mission_run = trash_bringup.mission_run:main", "mission_matrix = trash_bringup.mission_matrix:main"]
+    },
 )

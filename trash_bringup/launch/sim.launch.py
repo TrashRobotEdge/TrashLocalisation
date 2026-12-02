@@ -1,6 +1,6 @@
 """The whole baseline in sim: world + robot + detector + localiser + approach.
 
-    ros2 launch trash_bringup sim.launch.py [variant:=hsv-red] [world:=cans.sdf] [rviz:=true]
+    ros2 launch trash_bringup sim.launch.py [variant:=hsv-red] [world:=cans.sdf] [rviz:=true] [gui:=false]
 
 Node settings live in each package's config/*.yaml; only the switches are launch arguments.
 """
@@ -32,9 +32,14 @@ def generate_launch_description():
             ),
             DeclareLaunchArgument("world", default_value="cans.sdf"),
             DeclareLaunchArgument("rviz", default_value="false"),
+            DeclareLaunchArgument("gui", default_value="true"),
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(sim),
-                launch_arguments={"world": LaunchConfiguration("world"), "rviz": LaunchConfiguration("rviz")}.items(),
+                launch_arguments={
+                    "world": LaunchConfiguration("world"),
+                    "rviz": LaunchConfiguration("rviz"),
+                    "gui": LaunchConfiguration("gui"),
+                }.items(),
             ),
             Node(
                 package="trash_detector",

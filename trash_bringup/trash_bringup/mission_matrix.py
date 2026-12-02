@@ -1,0 +1,56 @@
+"""Many sim missions, resumable (#73): every surface x can count x seed of a missions YAML, one mission_run each.
+
+    ros2 run trash_bringup mission_matrix --missions config/missions_short.yaml --out mission_runs.csv [--gui]
+
+Runs already finished in the CSV are skipped, so stop it any time (Ctrl+C) and start it again to go on: one chunk per night.
+Runs that can't be built (more cans than fit on the floor) are reported and skipped.
+"""
+
+import argparse
+import csv
+import subprocess
+from itertools import product
+from pathlib import Path
+
+import yaml
+
+from trash_bringup.mission_world import can_positions, load_config
+
+
+def done(out: Path) -> set:
+    """(surface, cans, seed, variant) of the runs already finished. A run whose launch crashed is done again."""
+    if not out.exists():
+        return set()
+    with out.open(encoding="utf-8") as f:
+        rows = [r for r in csv.DictReader(f) if r["ended"] in ("all picked", "time limit")]
+    return {(float(r["surface_m2"]), int(r["cans"]), int(r["seed"]), r["variant"]) for r in rows}
+
+
+def fits(surface: float, cans: int, seed: int, cfg: dict) -> bool:
+    try:
+        can_positions(surface, cans, seed, cfg)
+        return True
+    except SystemExit as e:
+        print(f"skip: {e}")
+        return False
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--missions", type=Path, required=True, help="YAML: surfaces_m2, cans, seeds, variant")
+    ap.add_argument("--out", type=Path, required=True, help="CSV the rows go to (and are read back from)")
+    ap.add_argument("--gui", action="store_true", help="show Gazebo (default: server only)")
+    args = ap.parse_args()
+    m = yaml.safe_load(args.missions.read_text(encoding="utf-8"))
+    cfg, finished = load_config(), done(args.out)
+    todo = [
+        (float(s), c, seed)
+        for s, c, seed in product(m["surfaces_m2"], m["cans"], m["seeds"])
+        if (float(s), c, seed, m["variant"]) not in finished and fits(s, c, seed, cfg)
+    ]
+    print(f"{len(todo)} runs to do, {len(finished)} already in {args.out}")
+    for i, (surface, cans, seed) in enumerate(todo, 1):
+        print(f"[{i}/{len(todo)}] {surface:g} m2, {cans} cans, seed {seed}")
+        cmd = ["ros2", "run", "trash_bringup", "mission_run", "--surface", f"{surface:g}", "--cans", str(cans), "--seed", str(seed)]
+        cmd += ["--out", str(args.out), "--variant", m["variant"], *(["--gui"] if args.gui else [])]
+        subprocess.run(cmd, check=True)

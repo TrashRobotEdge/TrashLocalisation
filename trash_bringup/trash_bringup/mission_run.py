@@ -87,12 +87,19 @@ def main():
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--out", type=Path, required=True, help="CSV to append the row to")
     ap.add_argument("--variant", default="yolov8n-coco-640-fp32-onnx")
+    ap.add_argument("--gui", action="store_true", help="show Gazebo (default: server only)")
     args = ap.parse_args()
     cfg = load_config()
     cans = can_positions(args.surface, args.cans, args.seed, cfg)
     env = os.environ | {"IGN_PARTITION": f"trash_mission_{os.getpid()}"}  # a leftover server can't join this run
     world = f"trash_mission_{args.surface:g}m2_{args.cans}cans_seed{args.seed}.sdf"  # the name mission.launch.py writes
-    launch_args = [f"surface:={args.surface:g}", f"cans:={args.cans}", f"seed:={args.seed}", f"variant:={args.variant}"]
+    launch_args = [
+        f"surface:={args.surface:g}",
+        f"cans:={args.cans}",
+        f"seed:={args.seed}",
+        f"variant:={args.variant}",
+        f"gui:={str(args.gui).lower()}",
+    ]
     launch = subprocess.Popen(["ros2", "launch", "trash_bringup", "mission.launch.py", *launch_args], env=env, start_new_session=True)
 
     rclpy.init()
@@ -120,6 +127,9 @@ def main():
         node.destroy_node()
         rclpy.try_shutdown()
 
+    if ended == "interrupted":  # no row: a half run isn't a result, and the matrix would skip it on restart
+        print("interrupted, no row written")
+        return
     sim_s = (node.now - node.t0) if node.t0 is not None else 0.0
     row = {
         "surface_m2": args.surface,
