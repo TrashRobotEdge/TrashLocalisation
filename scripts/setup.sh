@@ -77,11 +77,18 @@ case "$REPO" in
 esac
 
 say "EdgeTrash in $EDGETRASH_DIR"
+edgetrash() { git -C "$EDGETRASH_DIR" "$@"; }
 if [ ! -d "$EDGETRASH_DIR/.git" ]; then
   git clone -q https://github.com/TrashRobotEdge/EdgeTrash.git "$EDGETRASH_DIR"
-  git -C "$EDGETRASH_DIR" -c advice.detachedHead=false checkout -q "$EDGETRASH_PIN"
-elif ! git -C "$EDGETRASH_DIR" merge-base --is-ancestor "$EDGETRASH_PIN" HEAD; then
-  echo "WARNING: your EdgeTrash checkout doesn't contain ${EDGETRASH_PIN:0:7}. Left as is (your branch)."
+  edgetrash checkout -q --detach  # moved to the pin just below
+fi
+if ! edgetrash symbolic-ref -q HEAD >/dev/null; then  # detached = a pin from this script, maybe an older one
+  edgetrash cat-file -e "$EDGETRASH_PIN^{commit}" 2>/dev/null || edgetrash fetch -q origin
+  edgetrash -c advice.detachedHead=false checkout -q "$EDGETRASH_PIN"
+  echo "EdgeTrash @ ${EDGETRASH_PIN:0:7}"
+elif ! edgetrash merge-base --is-ancestor "$EDGETRASH_PIN" HEAD; then
+  echo "Your EdgeTrash branch doesn't contain ${EDGETRASH_PIN:0:7}. Pull main into it, then re-run."
+  exit 1
 fi
 
 say "Python venv $VENV (system packages visible, so rclpy works)"
