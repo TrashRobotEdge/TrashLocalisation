@@ -46,7 +46,6 @@ class LocalizerNode(Node):
     def __init__(self):
         super().__init__("trash_localizer", automatically_declare_parameters_from_overrides=True)
         self.hfov = self.param("hfov")
-        self.min_score = self.param("min_score")
         self.depth = None
         self.pub = self.create_publisher(PoseStamped, self.param("target_topic"), 1)
         self.create_subscription(Image, self.param("depth_topic"), self.on_depth, 1)  # reliable, newest only
@@ -61,8 +60,7 @@ class LocalizerNode(Node):
     def on_detections(self, msg: Detection2DArray):
         if self.depth is None:
             return
-        scored = [(d.results[0].hypothesis.score, d) for d in msg.detections if d.results]
-        scored = [(s, d) for s, d in scored if s >= self.min_score]
+        scored = [(d.results[0].hypothesis.score, d) for d in msg.detections if d.results]  # weak ones: dropped by the detector (conf)
         if not scored:
             return
         best = max(scored, key=lambda sd: sd[0])[1]

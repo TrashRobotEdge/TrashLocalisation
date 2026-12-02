@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 27/11/2026 · **Issue:** #44
+- **Update 02/12/2026:** venv is now `~/trash_ws/.venv` (#57). Option 2's "TensorFlow export needs numpy 2" no longer holds (EdgeTrash dropped TensorFlow), its pin `numpy==2.1.3` does. Rebuild = re-run `scripts/setup.sh` (#60).
 
 ## Context
 `trash_detector` imports `edgetrash` (ADR 0001). EdgeTrash pins `numpy==2.1.3` and its own OpenCV. ROS Humble's apt packages are built for Ubuntu 22.04's numpy 1.21: tested on 27/11, `CvBridge()` fails with numpy 2 (`numpy.core.multiarray failed to import`). `rclpy` + `sensor_msgs` work fine with numpy 2 (also tested).
