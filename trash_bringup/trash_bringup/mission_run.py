@@ -73,6 +73,7 @@ class Watcher(Node):
 
     def remove(self, i: int):
         req = f'name: "can_{i}" type: MODEL'
+        # Gazebo Fortress names. Newer Gazebo: gz service, gz.msgs.*
         cmd = ["ign", "service", "-s", "/world/default/remove", "--reqtype", "ignition.msgs.Entity"]
         cmd += ["--reptype", "ignition.msgs.Boolean", "--timeout", "2000", "--req", req]
         subprocess.run(cmd, env=self.env, check=True, capture_output=True)
@@ -92,7 +93,8 @@ def main():
     args = ap.parse_args()
     cfg = load_config()
     cans = can_positions(args.surface, args.cans, args.seed, cfg)
-    env = os.environ | {"IGN_PARTITION": f"trash_mission_{os.getpid()}"}  # a leftover server can't join this run
+    # a leftover server can't join this run. IGN_ = Gazebo Fortress; newer Gazebo: GZ_PARTITION
+    env = os.environ | {"IGN_PARTITION": f"trash_mission_{os.getpid()}"}
     world = f"trash_mission_{args.surface:g}m2_{args.cans}cans_seed{args.seed}.sdf"  # the name mission.launch.py writes
     launch_args = [
         f"surface:={args.surface:g}",
