@@ -1,7 +1,7 @@
 """Mission world (#10): the empty floor of trash_description/worlds/mission.sdf + 4 walls + N cans at seeded positions.
 
 launch/mission.launch.py writes it to a temp file. Same seed = same placement, so the mission runner (#72) recomputes the can
-positions with can_positions() instead of asking Gazebo. Distances are in config/mission.yaml.
+positions with can_positions() instead of asking Gazebo. Distances are in config/sim_scoring.yaml.
 """
 
 import math
@@ -15,7 +15,7 @@ MARKER = "    <!-- Walls and cans are added by trash_bringup mission_world (#10)
 
 
 def load_config() -> dict:
-    path = os.path.join(get_package_share_directory("trash_bringup"), "config", "mission.yaml")
+    path = os.path.join(get_package_share_directory("trash_bringup"), "config", "sim_scoring.yaml")
     with open(path, encoding="utf-8") as f:
         return yaml.safe_load(f)
 

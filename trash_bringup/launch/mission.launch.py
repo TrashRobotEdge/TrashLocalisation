@@ -2,7 +2,7 @@
 
     ros2 launch trash_bringup mission.launch.py surface:=36 cans:=10 seed:=0 [variant:=hsv-red] [rviz:=true] [gui:=false]
 
-Same seed = same placement. Distances: config/mission.yaml.
+Same seed = same placement. Distances: config/sim_scoring.yaml.
 """
 
 import os

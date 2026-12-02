@@ -3,7 +3,7 @@
     ros2 run trash_bringup mission_run --surface 36 --cans 5 --seed 0 --out mission_runs.csv [--variant hsv-red]
 
 - Pickup = robot stopped >= pickup_s within pickup_radius of a can: the can model is deleted, like a claw would.
-  A stop that long with no can near = a false pickup. Settings: config/mission.yaml.
+  A stop that long with no can near = a false pickup. Settings: config/sim_scoring.yaml.
 - The run ends when every can is picked, or after max_min of sim time.
 - Never run the sim faster than real time: the detector's latency is wall-clock, so a faster sim = a slower robot brain.
   The real-time factor is in the row.
