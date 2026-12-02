@@ -42,11 +42,23 @@ def to_msg(dets, header) -> Detection2DArray:
     return out
 
 
+def due(now_s: float, next_s: float, max_rate_hz: float) -> tuple[bool, float]:
+    """Process this image? -> (yes/no, when the next one is due). 0 = no cap.
+    Ticks are scheduled, not "1/rate since the last one": a 10 Hz camera capped at 7.5 Hz then gives 7.5 Hz, not 5.
+    A late image moves the schedule forward instead of building a backlog."""
+    if max_rate_hz <= 0:
+        return True, now_s
+    if now_s < next_s:
+        return False, next_s
+    return True, max(next_s + 1 / max_rate_hz, now_s)
+
+
 class DetectorNode(Node):
     def __init__(self):
         super().__init__("trash_detector", automatically_declare_parameters_from_overrides=True)
         variant = self.param("variant")
         self.detector = load_variant(variant, conf=self.param("conf"))
+        self.max_rate_hz, self.next_s = self.param("max_rate_hz"), 0.0
         self.pub = self.create_publisher(Detection2DArray, self.param("detections_topic"), 1)
         # QoS 1 = reliable, keep only the newest frame. Not best effort: best-effort image
         # subscribers stopped after one frame in our sim (problems.md).
@@ -57,6 +69,9 @@ class DetectorNode(Node):
         return self.get_parameter(name).value  # raises if config/detector.yaml lacks it
 
     def on_image(self, msg: Image):
+        run, self.next_s = due(self.get_clock().now().nanoseconds / 1e9, self.next_s, self.max_rate_hz)
+        if not run:
+            return
         dets, ms = self.detector(to_bgr(msg))
         self.pub.publish(to_msg(dets, msg.header))
         timings = " ".join(f"{k}={v:.1f}" for k, v in ms.items())
