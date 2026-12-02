@@ -1,6 +1,6 @@
 """The whole baseline in sim: world + robot + detector + localiser + approach.
 
-    ros2 launch trash_bringup sim.launch.py [variant:=hsv-red] [world:=cans.sdf] [rviz:=true] [gui:=false]
+    ros2 launch trash_bringup sim.launch.py [variant:=hsv-red] [max_rate_hz:=7.5] [world:=cans.sdf] [rviz:=true] [gui:=false]
 
 Node settings live in each package's config/*.yaml; only the switches are launch arguments.
 """
@@ -30,6 +30,7 @@ def generate_launch_description():
                 default_value="yolov8n-coco-640-fp32-onnx",
                 description="edgetrash model variant (EdgeTrash models/manifest.yaml), e.g. hsv-red",
             ),
+            DeclareLaunchArgument("max_rate_hz", default_value="0.0", description="detector rate cap, 0 = every image"),
             DeclareLaunchArgument("world", default_value="cans.sdf"),
             DeclareLaunchArgument("rviz", default_value="false"),
             DeclareLaunchArgument("gui", default_value="true"),
@@ -45,7 +46,11 @@ def generate_launch_description():
                 package="trash_detector",
                 executable="detector",
                 output="screen",
-                parameters=[config("trash_detector", "detector.yaml"), {"variant": LaunchConfiguration("variant")}, sim_time],
+                parameters=[
+                    config("trash_detector", "detector.yaml"),
+                    {"variant": LaunchConfiguration("variant"), "max_rate_hz": LaunchConfiguration("max_rate_hz")},
+                    sim_time,
+                ],
             ),
             Node(
                 package="trash_localizer",

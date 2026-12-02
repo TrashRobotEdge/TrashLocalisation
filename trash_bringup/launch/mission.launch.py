@@ -1,6 +1,6 @@
 """A sim mission (#10): open floor with walls + N cans at seeded positions, then the whole baseline (sim.launch.py).
 
-    ros2 launch trash_bringup mission.launch.py surface:=36 cans:=10 seed:=0 [variant:=hsv-red] [rviz:=true] [gui:=false]
+    ros2 launch trash_bringup mission.launch.py surface:=36 cans:=10 seed:=0 [variant:=hsv-red] [max_rate_hz:=7.5] [rviz:=true] [gui:=false]
 
 Same seed = same placement. Distances: config/sim_scoring.yaml.
 """
@@ -24,7 +24,7 @@ def mission(context):
         f.write(world_sdf(surface, cans, seed, load_config()))
     sim = os.path.join(get_package_share_directory("trash_bringup"), "launch", "sim.launch.py")
     # sim.launch.py joins world onto trash_description/worlds/: an absolute path replaces it (os.path.join)
-    args = {"world": world, "variant": arg("variant"), "rviz": arg("rviz"), "gui": arg("gui")}
+    args = {"world": world, "variant": arg("variant"), "max_rate_hz": arg("max_rate_hz"), "rviz": arg("rviz"), "gui": arg("gui")}
     return [IncludeLaunchDescription(PythonLaunchDescriptionSource(sim), launch_arguments=args.items())]
 
 
@@ -35,6 +35,7 @@ def generate_launch_description():
             DeclareLaunchArgument("cans", default_value="10"),
             DeclareLaunchArgument("seed", default_value="0"),
             DeclareLaunchArgument("variant", default_value="yolov8n-coco-640-fp32-onnx"),
+            DeclareLaunchArgument("max_rate_hz", default_value="0.0", description="detector rate cap, 0 = every image"),
             DeclareLaunchArgument("rviz", default_value="false"),
             DeclareLaunchArgument("gui", default_value="true"),
             OpaqueFunction(function=mission),

@@ -1,6 +1,6 @@
 """One sim mission, scored (#72): launch the mission world, watch the robot, delete each can it picks up, write one CSV row.
 
-    ros2 run trash_bringup mission_run --surface 36 --cans 5 --seed 0 --out mission_runs.csv [--variant hsv-red]
+    ros2 run trash_bringup mission_run --surface 36 --cans 5 --seed 0 --out mission_runs.csv [--variant hsv-red] [--max-rate 7.5]
 
 - Pickup = robot stopped >= pickup_s within pickup_radius of a can: the can model is deleted, like a claw would.
   A stop that long with no can near = a false pickup. Settings: config/sim_scoring.yaml.
@@ -87,6 +87,7 @@ def main():
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--out", type=Path, required=True, help="CSV to append the row to")
     ap.add_argument("--variant", default="yolov8n-coco-640-fp32-onnx")
+    ap.add_argument("--max-rate", type=float, default=0.0, help="detector rate cap, Hz (0 = every image)")
     ap.add_argument("--gui", action="store_true", help="show Gazebo (default: server only)")
     args = ap.parse_args()
     cfg = load_config()
@@ -98,6 +99,7 @@ def main():
         f"cans:={args.cans}",
         f"seed:={args.seed}",
         f"variant:={args.variant}",
+        f"max_rate_hz:={args.max_rate}",
         f"gui:={str(args.gui).lower()}",
     ]
     launch = subprocess.Popen(["ros2", "launch", "trash_bringup", "mission.launch.py", *launch_args], env=env, start_new_session=True)
@@ -136,6 +138,7 @@ def main():
         "cans": args.cans,
         "seed": args.seed,
         "variant": args.variant,
+        "max_rate_hz": args.max_rate,
         "picked": node.picked,
         "missed": len(node.cans),
         "false_pickups": node.false,
