@@ -11,7 +11,7 @@ import random
 import yaml
 from ament_index_python.packages import get_package_share_directory
 
-MARKER = "    <!-- Walls and cans are added by trash_bringup mission_world (#10): this file alone is an empty floor. -->\n"
+MARKER = "<!-- MISSION_MODELS -->"  # in mission.sdf, replaced by the walls and cans
 
 
 def load_config() -> dict:
@@ -77,5 +77,5 @@ def world_sdf(surface_m2: float, n: int, seed: int, cfg: dict) -> str:
     ]
     models += [can(i, x, y, cfg) for i, (x, y) in enumerate(can_positions(surface_m2, n, seed, cfg))]
     if MARKER not in base:
-        raise SystemExit(f"{base_path} lost its marker line: can't place the walls and cans")
+        raise SystemExit(f"{base_path} has no {MARKER}: can't place the walls and cans")
     return base.replace(MARKER, "".join(models))

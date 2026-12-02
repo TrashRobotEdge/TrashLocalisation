@@ -95,6 +95,7 @@
     </physics>
 
     <!-- Walls and cans are added by trash_bringup mission_world (#10): this file alone is an empty floor. -->
+    <!-- MISSION_MODELS -->
 
   </world>
 </sdf>
