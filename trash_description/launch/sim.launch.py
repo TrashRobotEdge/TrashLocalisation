@@ -33,6 +33,7 @@ def generate_launch_description():
             # His launch files read the robot model from this variable.
             SetEnvironmentVariable("PROJECT_MODEL", "turtlebot3_burger_oak_d_pro"),
             AppendEnvironmentVariable("GZ_SIM_RESOURCE_PATH", os.path.join(tb3_gazebo, "models")),
+            AppendEnvironmentVariable("GZ_SIM_RESOURCE_PATH", os.path.join(ours, "models")),
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(gz_sim),
                 launch_arguments={

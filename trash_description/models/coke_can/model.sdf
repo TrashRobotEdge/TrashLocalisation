@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="coke_can">
+    <static>true</static>
+    <link name="link">
+      <collision name="collision">
+        <geometry><cylinder><radius>0.033</radius><length>0.115</length></cylinder></geometry>
+      </collision>
+      <visual name="visual">
+        <geometry><mesh><uri>model://coke_can/meshes/coke_can.obj</uri></mesh></geometry>
+      </visual>
+    </link>
+  </model>
+</sdf>
