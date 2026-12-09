@@ -2,14 +2,24 @@
 trash_behaviour:
   ros__parameters:
     rate: 10.0            # Hz, control loop
-    target_timeout: 1.0   # s without a target -> back to search (the NN runs at a few FPS on the VM)
-    search_turn: 0.3      # rad/s while searching
+    target_timeout: 1.0   # s without a target -> back to the sweep (the NN runs at a few FPS on the VM)
+    surface_x: 6.0        # m, floor size along the first lane. The mission launch overrides both from its surface
+    surface_y: 6.0        # m, towards the next lanes
+    lane_width: 1.0       # m, a bit less than what the camera sees at can distance. Margin to the near walls = half of it
+    sweep_drive: 0.15     # m/s on the lanes
+    max_turn: 0.5         # rad/s
+    turn_first: 0.3       # rad, heading error above which the robot only turns
+    goal_tol: 0.1         # m, a lane point counts as reached
     k_turn: 1.0           # rad/s per rad of bearing error
     k_drive: 0.5          # m/s per m of distance left
     max_drive: 0.1        # m/s (TB3 Burger max is 0.22)
     stop_dist: 0.3        # m from the camera: "arrived"
+    arrive_tol: 0.03      # m, PICKUP starts this close to stop_dist (the P-controller only creeps up to it)
+    pickup_s: 10.0        # s stopped at the can = picked (no claw). The mission launch passes sim_scoring.yaml's value
+    pickup_margin: 1.0    # s added to pickup_s: the robot takes a moment to stand still, the runner counts from there
     safety_dist: 0.2      # m, lidar stop. The lidar (~0.18 m high) doesn't see cans, only taller things
     front_cone: 0.35      # rad (~20 deg) each side of straight ahead
     target_topic: /trash/target
     scan_topic: scan
+    odom_topic: odom
     cmd_vel_topic: cmd_vel

@@ -101,3 +101,9 @@ One entry per real problem. The professor grades the **diagnosis and alternative
 - **Diagnosis:** (1) the OGRE mesh import needs normals (the first `.obj` had none to stay small). (2) The sun is behind the can as seen from the robot, so only the default scene ambient (0.4) lights the side we see. A red emissive (`Ke`) washed the colour to grey.
 - **Alternatives:** lower the HSV V threshold (that is #11) · brighten the texture · raise the scene ambient.
 - **Chosen:** per-vertex normals in the `.obj`, `<ambient>0.9</ambient>` in both worlds, because it is one line per world and `hsv-red` then sees the can (mask area ~1500 px at 1 m, thresholds untouched).
+
+### 2026-12-09: detector crashes when started through `mission.launch.py`
+- **Symptom:** `TypeError: '<=' not supported between instances of 'str' and 'int'` in `detector_node.py` `due()`; no detections. `sim.launch.py` alone is fine, and so is `mission_run` (it passes `max_rate_hz`).
+- **Diagnosis:** launch arguments are global. `mission.launch.py` declared `max_rate_hz` with an empty default, so that `""` won over the real default declared in the included `sim.launch.py`, and reached the node as a string.
+- **Alternatives:** type the parameter in the launch (`ParameterValue`, but `""` still isn't a float) · make the detector accept strings · give `mission.launch.py` the real default.
+- **Chosen:** the real default (from `detector.yaml`), because the empty one was the cause and it removes an `if`.
