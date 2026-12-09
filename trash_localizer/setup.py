@@ -17,7 +17,7 @@ setup(
     zip_safe=True,
     maintainer="TrashRobotEdge",
     maintainer_email="trashrobotedge@users.noreply.github.com",
-    description="Turns a 2D detection + depth into a 3D target.",
+    description="Best detection + depth image → where the can is, in metres.",
     license="TODO",
     entry_points={
         "console_scripts": [

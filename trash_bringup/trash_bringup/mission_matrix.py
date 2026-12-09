@@ -52,14 +52,17 @@ def main():
     m = yaml.safe_load(missions_file(args.missions).read_text(encoding="utf-8"))
     cfg, finished = load_config(), done(args.out)
     rates = m.get("max_rate_hz", [detector_max_rate()])  # detector rate caps, 0 = every image
-    todo = [
-        (float(s), c, seed, float(r))
-        for s, c, seed, r in product(m["surfaces_m2"], m["cans"], m["seeds"], rates)
-        if (float(s), c, seed, m["variant"], float(r)) not in finished and fits(s, c, seed, cfg)
-    ]
+    todo = []
+    for s, c, seed, r in product(m["surfaces_m2"], m["cans"], m["seeds"], rates):
+        if (float(s), c, seed, m["variant"], float(r)) in finished:
+            continue
+        if fits(s, c, seed, cfg):
+            todo.append((float(s), c, seed, float(r)))
     print(f"{len(todo)} runs to do, {len(finished)} already in {args.out}")
     for i, (surface, cans, seed, rate) in enumerate(todo, 1):
         print(f"[{i}/{len(todo)}] {surface:g} m2, {cans} cans, seed {seed}, max {rate:g} Hz")
         cmd = ["ros2", "run", "trash_bringup", "mission_run", "--surface", f"{surface:g}", "--cans", str(cans), "--seed", str(seed)]
-        cmd += ["--out", str(args.out), "--variant", m["variant"], "--max-rate", str(rate), *(["--gui"] if args.gui else [])]
+        cmd += ["--out", str(args.out), "--variant", m["variant"], "--max-rate", str(rate)]
+        if args.gui:
+            cmd.append("--gui")
         subprocess.run(cmd, check=True)

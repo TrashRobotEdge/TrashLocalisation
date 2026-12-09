@@ -3,7 +3,7 @@
 <package format="3">
   <name>trash_localizer</name>
   <version>0.0.1</version>
-  <description>Turns 2D detections + depth + camera_info into a 3D target pose in the odom frame (TF2).</description>
+  <description>Best detection + depth image → where the can is, in metres.</description>
   <maintainer email="trashrobotedge@users.noreply.github.com">TrashRobotEdge</maintainer>
   <license>TODO</license>
 
