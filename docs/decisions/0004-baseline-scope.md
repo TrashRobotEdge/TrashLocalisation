@@ -33,4 +33,4 @@ Option 2. The baseline is plumbing: one command, every node exists and talks to 
 
 ## Consequences
 - Changing a piece = change its node or YAML, rerun `ros2 launch trash_bringup sim.launch.py`. Each package README says where.
-- Measured on the dev VM (27/11, `variant:=hsv-red`): the robot approaches the cylinder and stops with the target at 0.30 m (`stop_dist`). Logged in `docs/journal/sprint-0.md`.
+- Measured on the dev VM (27/11, `variant:=hsv-red`): the robot approaches the cylinder and stops with the target at 0.30 m (`stop_dist`). Numbers in `docs/PROJECT_PLAN.md` §6.

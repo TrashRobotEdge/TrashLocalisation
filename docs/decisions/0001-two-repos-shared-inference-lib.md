@@ -16,7 +16,7 @@ Option 3.
 
 ## Because
 - What we benchmark (EdgeTrash) is exactly what runs on the robot: one implementation.
-- EAI must be reproducible **without ROS** (the Pi5 + Hailo stack may not run ROS Humble, see the plan §4).
+- EAI must be reproducible **without ROS** (the Pi5 + Hailo stack may not run ROS Humble, see the risks in the plan §18).
 - Each course gets a clean repo to grade. Last year's groups did the same (main repo + separate training repo).
 
 ## Consequences

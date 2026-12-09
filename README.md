@@ -13,7 +13,7 @@ Autonomous Systems project (Université Côte d'Azur, G. Rocher). Edge AI counte
 | `trash_detector` | Image → detections. Thin wrapper around EdgeTrash's `edgetrash` library, model = `variant` | ament_python |
 | `trash_localizer` | Best detection + depth → 3D target (camera frame; `odom` in #13) | ament_python |
 | `trash_behaviour` | Approach + lidar stop (P-controller → FSM #15 → BT #18) | ament_python |
-| `trash_bringup` | One-command launch (sim; real robot later) | ament_python |
+| `trash_bringup` | Launch files + scored sim missions | ament_python |
 
 ## Install (Ubuntu 22.04, ROS2 Humble, CycloneDDS)
 1. ROS2 Humble ([professor's README](https://github.com/gerald-rocher/Turtlebot3#readme), "Install ROS2 Humble") and git (`sudo apt install git`). No GitHub login needed: both repos are public.
@@ -29,7 +29,7 @@ Autonomous Systems project (Université Côte d'Azur, G. Rocher). Edge AI counte
 - EdgeTrash at a pinned commit (`~/EdgeTrash`, or set `EDGETRASH_DIR`), installed in the venv `~/trash_ws/.venv`, model downloaded and checked by EdgeTrash's `models/fetch.sh`
 - `python -m colcon build`, pre-commit hooks, `~/.bashrc` lines
 
-Our workspace is `~/trash_ws` (set `WS` for another path, no spaces). The course labs use `~/ros2_ws` and `~/turtlebot3_ws`: keep them, but stop sourcing them in `~/.bashrc`, their turtlebot3 packages hide our pinned ones. `setup.sh` warns about it. Installed in `~/ros2_ws` before 01/12? Re-run `setup.sh` (it builds `~/trash_ws`), or keep the old one with `WS=~/ros2_ws`.
+Our workspace is `~/trash_ws` (set `WS` for another path, no spaces). The course labs use `~/ros2_ws` and `~/turtlebot3_ws`: keep them, but stop sourcing them in `~/.bashrc`, their turtlebot3 packages hide our pinned ones. `setup.sh` warns about it.
 
 **Why a venv:** EdgeTrash needs numpy 2, the apt `cv_bridge`/OpenCV need numpy 1 ([ADR 0002](docs/decisions/0002-ros-python-env.md)). Our nodes get the venv's python through their shebang, nothing to activate. After changing a `package.xml` or `setup.py`: re-run `scripts/setup.sh`. A build from your own shell bakes any workspace it sources into ours (#53).
 
@@ -38,10 +38,10 @@ Our workspace is `~/trash_ws` (set `WS` for another path, no spaces). The course
 ros2 launch trash_bringup sim.launch.py                    # NN: yolov8n COCO (no can class yet)
 ros2 launch trash_bringup sim.launch.py variant:=hsv-red   # colour threshold: drives to the red can
 ```
-Arguments: `variant` (EdgeTrash `models/manifest.yaml`), `world` (file in `trash_description/worlds`), `rviz:=true`. What you should see: [DEMO.md](DEMO.md).
+All arguments and the scored mission runs: [trash_bringup/README.md](trash_bringup/README.md). What you should see: [DEMO.md](DEMO.md).
 
 Tests and lint (with the workspace sourced): `~/trash_ws/.venv/bin/python -m pytest` · `~/trash_ws/.venv/bin/pre-commit run --all-files`.
 
 ## Docs
-- [Architecture & interfaces](docs/architecture.md) · [Decisions (ADRs)](docs/decisions/) · [Problems log](docs/problems.md) · [Sprint journal](docs/journal/)
+- [Architecture & interfaces](docs/architecture.md) · [Decisions (ADRs)](docs/decisions/) · [Problems log](docs/problems.md)
 - [Contributing](CONTRIBUTING.md) · Report (LaTeX, assembled at the end from `docs/`): [report/](report/)
