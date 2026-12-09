@@ -23,11 +23,13 @@ def generate_launch_description():
 
     world = LaunchConfiguration("world")
     rviz = LaunchConfiguration("rviz")
+    gui = LaunchConfiguration("gui")
 
     return LaunchDescription(
         [
             DeclareLaunchArgument("world", default_value="cans.sdf", description="file in trash_description/worlds"),
             DeclareLaunchArgument("rviz", default_value="false"),
+            DeclareLaunchArgument("gui", default_value="true", description="false = server only (overnight mission runs)"),
             # His launch files read the robot model from this variable.
             SetEnvironmentVariable("PROJECT_MODEL", "turtlebot3_burger_oak_d_pro"),
             AppendEnvironmentVariable("GZ_SIM_RESOURCE_PATH", os.path.join(tb3_gazebo, "models")),
@@ -38,7 +40,9 @@ def generate_launch_description():
                     "on_exit_shutdown": "true",
                 }.items(),
             ),
-            IncludeLaunchDescription(PythonLaunchDescriptionSource(gz_sim), launch_arguments={"gz_args": "-g -v2"}.items()),
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(gz_sim), launch_arguments={"gz_args": "-g -v2"}.items(), condition=IfCondition(gui)
+            ),
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(os.path.join(projects, "projects_robot_state_publisher.launch.py")),
                 launch_arguments={"use_sim_time": "true"}.items(),

@@ -13,6 +13,6 @@ Logs every 2 s: number of detections and `pre_ms` / `infer_ms` / `post_ms`.
 **How to change it**
 - Model: launch argument `variant:=<name>`, names in EdgeTrash `models/manifest.yaml`. A new model = a manifest entry + its file in EdgeTrash `models/files/` (#17).
 - Score threshold, topics: `config/detector.yaml`.
-- Detection rate: `max_rate_hz` in `config/detector.yaml` (0 = every image). On the robot, set it to R1 from EdgeTrash `bench/mission.py`: less power, more CPU for ROS. In sim, set it to a config's measured rate to see what the mission does at that rate (#74).
+- Detection rate: `max_rate_hz` in `config/detector.yaml` (0 = every image). On the robot, set it to R1 from EdgeTrash `bench/mission.py`: less power, more CPU for ROS. In sim, `max_rate_hz:=` on the launch (or `--max-rate` on `mission_run`) overrides it for one run: a config's measured rate shows what the mission does at that rate (#74).
 - HSV thresholds: `backend_opts` of `hsv-red` in the EdgeTrash manifest (#11).
 - No `cv_bridge` here: images are read with numpy (ADR 0002).

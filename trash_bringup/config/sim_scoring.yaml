@@ -1,6 +1,7 @@
 # Mission world (#10). The robot spawns at (0, 0) facing +x; the floor is a square of side sqrt(surface) with the
 # robot start_margin from the two near walls: lane 1 along +x, the next lanes towards +y.
-# Surfaces, can counts and the 10 s pickup come from EdgeTrash bench/mission.yaml.
+# Mirrors EdgeTrash bench/mission.yaml (the requirements): pickup_s and max_min (= its pickup_s, autonomy_min).
+# Change them in both. Surfaces and can counts are in missions_*.yaml.
 start_margin: 0.5     # m, robot to the near walls = half a 1 m lane
 wall_clearance: 0.15  # m, no can closer to a wall (the robot must be able to reach it)
 min_gap: 0.3          # m between can centres, so two cans don't count as one pickup
@@ -8,3 +9,10 @@ robot_clearance: 0.5  # m, no can on top of the spawn point
 wall_height: 0.3      # m, above the lidar (~0.18 m) so the safety stop sees the walls
 can_radius: 0.033     # m, ~33 cl can, same red cylinder as cans.sdf
 can_length: 0.115
+
+# Mission runner (#72): how a run is scored
+pickup_s: 10.0        # s stopped in front of a can = picked (team 02/12, no claw)
+pickup_radius: 0.45   # m from base_link to the can centre: stop_dist 0.3 m is from the camera, ahead of base_link
+stop_speed: 0.01      # m/s, below this the robot counts as stopped...
+stop_turn: 0.05       # rad/s ...if it isn't turning either (search spins in place)
+max_min: 60.0         # sim minutes before the run is cut: the autonomy limit

@@ -1,7 +1,7 @@
 """Mission world (#10): the empty floor of trash_description/worlds/mission.sdf + 4 walls + N cans at seeded positions.
 
 launch/mission.launch.py writes it to a temp file. Same seed = same placement, so the mission runner (#72) recomputes the can
-positions with can_positions() instead of asking Gazebo. Distances are in config/mission.yaml.
+positions with can_positions() instead of asking Gazebo. Distances are in config/sim_scoring.yaml.
 """
 
 import math
@@ -11,13 +11,20 @@ import random
 import yaml
 from ament_index_python.packages import get_package_share_directory
 
-MARKER = "    <!-- Walls and cans are added by trash_bringup mission_world (#10): this file alone is an empty floor. -->\n"
+MARKER = "<!-- MISSION_MODELS -->"  # in mission.sdf, replaced by the walls and cans
 
 
 def load_config() -> dict:
-    path = os.path.join(get_package_share_directory("trash_bringup"), "config", "mission.yaml")
+    path = os.path.join(get_package_share_directory("trash_bringup"), "config", "sim_scoring.yaml")
     with open(path, encoding="utf-8") as f:
         return yaml.safe_load(f)
+
+
+def detector_max_rate() -> float:
+    """The detector's rate cap when a run doesn't set one (trash_detector/config/detector.yaml)."""
+    path = os.path.join(get_package_share_directory("trash_detector"), "config", "detector.yaml")
+    with open(path, encoding="utf-8") as f:
+        return yaml.safe_load(f)["trash_detector"]["ros__parameters"]["max_rate_hz"]
 
 
 def floor(surface_m2: float, cfg: dict) -> tuple[float, float, float, float]:
@@ -38,7 +45,7 @@ def can_positions(surface_m2: float, n: int, seed: int, cfg: dict, attempts: int
             cans.append(p)
     if len(cans) == n:
         return cans
-    raise SystemExit(f"only {len(cans)}/{n} cans fit {cfg['min_gap']} m apart on {surface_m2:g} m2 (seed {seed})")
+    raise ValueError(f"only {len(cans)}/{n} cans fit {cfg['min_gap']} m apart on {surface_m2:g} m2 (seed {seed})")
 
 
 def box(name: str, x: float, y: float, sx: float, sy: float, h: float) -> str:
@@ -77,5 +84,5 @@ def world_sdf(surface_m2: float, n: int, seed: int, cfg: dict) -> str:
     ]
     models += [can(i, x, y, cfg) for i, (x, y) in enumerate(can_positions(surface_m2, n, seed, cfg))]
     if MARKER not in base:
-        raise SystemExit(f"{base_path} lost its marker line: can't place the walls and cans")
+        raise SystemExit(f"{base_path} has no {MARKER}: can't place the walls and cans")
     return base.replace(MARKER, "".join(models))

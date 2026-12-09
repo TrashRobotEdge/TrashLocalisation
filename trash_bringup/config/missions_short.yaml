@@ -1,0 +1,5 @@
+# Short sim (#73, #74): one surface, one placement per count, ~1 h of sim time. Run it first to trim missions_full.yaml.
+surfaces_m2: [36]
+cans: [0, 5, 10, 20]
+seeds: [0]
+variant: yolov8n-coco-640-fp32-onnx

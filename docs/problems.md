@@ -89,3 +89,9 @@ One entry per real problem. The professor grades the **diagnosis and alternative
 - **Diagnosis:** two causes. (1) In Humble, `rclpy.spin` raises `ExternalShutdownException` or `KeyboardInterrupt` depending on timing, and we only caught the second. (2) A terminal Ctrl+C reaches each node twice: from the terminal (whole process group) and again from `launch`. The second one lands in the cleanup. Seen with `timeout -s INT` on the launch, which also signals the whole group.
 - **Alternatives:** live with the noise · catch both exceptions · also ignore SIGINT once cleanup has started.
 - **Chosen:** both, because the noise hid real errors from teammates and the stop command must go out. Tested on the VM: launch-only SIGINT once, whole-group SIGINT twice, all three nodes "finished cleanly". The -15 hang didn't come back, but its cause isn't proven.
+
+### 2026-12-02: build fails after a config file is renamed (#72)
+- **Symptom:** after `trash_bringup/config/mission.yaml` became `sim_scoring.yaml`, `colcon build --symlink-install` stops with "can't copy build/trash_bringup/config/mission.yaml" (seen in `~/ros2_ws`).
+- **Diagnosis:** `--symlink-install` keeps a link to every installed file. The link to the old name is left dangling in `build/` and `install/`, and colcon trips on it.
+- **Alternatives:** keep the old name · rebuild everything from scratch · delete only that package's build and install dirs.
+- **Chosen:** `rm -rf build/trash_bringup install/trash_bringup` in the workspace, then build again (or re-run `scripts/setup.sh`), because it's one package and takes seconds. Same fix for any renamed or deleted file in a package.
