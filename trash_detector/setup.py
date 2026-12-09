@@ -17,7 +17,9 @@ setup(
     zip_safe=True,
     maintainer="TrashRobotEdge",
     maintainer_email="trashrobotedge@users.noreply.github.com",
-    description="Detects trash in camera images (edgetrash).",
+    description=(
+        "Camera image → `edgetrash` → boxes. All detection code lives in EdgeTrash (ADR 0001); this node only converts ROS messages."
+    ),
     license="TODO",
     entry_points={
         "console_scripts": [

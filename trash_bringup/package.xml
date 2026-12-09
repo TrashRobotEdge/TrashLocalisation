@@ -3,7 +3,7 @@
 <package format="3">
   <name>trash_bringup</name>
   <version>0.0.1</version>
-  <description>One-command launch files for the whole system (sim and real robot).</description>
+  <description>One command for the whole system.</description>
   <maintainer email="trashrobotedge@users.noreply.github.com">TrashRobotEdge</maintainer>
   <license>TODO</license>
 

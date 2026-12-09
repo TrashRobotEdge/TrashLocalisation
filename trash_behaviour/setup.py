@@ -17,7 +17,7 @@ setup(
     zip_safe=True,
     maintainer="TrashRobotEdge",
     maintainer_email="trashrobotedge@users.noreply.github.com",
-    description="Drives the robot to the target, lidar safety stop.",
+    description="Drives the robot to the target and stops. The lidar stop overrides everything.",
     license="TODO",
     entry_points={
         "console_scripts": [

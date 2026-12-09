@@ -3,7 +3,7 @@
 <package format="3">
   <name>trash_detector</name>
   <version>0.0.1</version>
-  <description>Detects trash in camera images. Thin ROS wrapper around the EdgeTrash `edgetrash` library; backend chosen by ROS parameter (hsv, onnx, tflite, hailo, oak).</description>
+  <description>Camera image → `edgetrash` → boxes. All detection code lives in EdgeTrash (ADR 0001); this node only converts ROS messages.</description>
   <maintainer email="trashrobotedge@users.noreply.github.com">TrashRobotEdge</maintainer>
   <license>TODO</license>
 
