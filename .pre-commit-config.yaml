@@ -1,6 +1,6 @@
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6   # same as the dev extra in pyproject.toml
+    rev: v0.17.6   # same as the dev extra in EdgeTrash's pyproject.toml
     hooks:
       - id: ruff-check
         args: [--fix]
