@@ -95,3 +95,9 @@ One entry per real problem. The professor grades the **diagnosis and alternative
 - **Diagnosis:** `--symlink-install` keeps a link to every installed file. The link to the old name is left dangling in `build/` and `install/`, and colcon trips on it.
 - **Alternatives:** keep the old name · rebuild everything from scratch · delete only that package's build and install dirs.
 - **Chosen:** `rm -rf build/trash_bringup install/trash_bringup` in the workspace, then build again (or re-run `scripts/setup.sh`), because it's one package and takes seconds. Same fix for any renamed or deleted file in a package.
+
+### 2026-12-09: textured can crashes Gazebo, then renders too dark for `hsv-red` (#10)
+- **Symptom:** (1) the server segfaults in `Ogre2MeshFactory` when the can `.obj` has no normals. (2) With normals, the can is a dark red (V ~0.23) and `hsv-red` (V >= 70/255) finds nothing.
+- **Diagnosis:** (1) the OGRE mesh import needs normals (the first `.obj` had none to stay small). (2) The sun is behind the can as seen from the robot, so only the default scene ambient (0.4) lights the side we see. A red emissive (`Ke`) washed the colour to grey.
+- **Alternatives:** lower the HSV V threshold (that is #11) · brighten the texture · raise the scene ambient.
+- **Chosen:** per-vertex normals in the `.obj`, `<ambient>0.9</ambient>` in both worlds, because it is one line per world and `hsv-red` then sees the can (mask area ~1500 px at 1 m, thresholds untouched).
