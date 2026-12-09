@@ -21,4 +21,4 @@ Option 2. Topics, types, frames and QoS as in [architecture.md](../architecture.
 
 ## Consequences
 - `class_id` is a string. The baseline puts the class index there. Class names come with model A (#17).
-- `/trash/target` is in the camera frame until #13. Whoever moves it to `odom` updates `trash_behaviour` in the same PR.
+- `/trash/target` is in the camera frame until #13. Whoever moves it to `odom` updates its consumers in the same PR.
