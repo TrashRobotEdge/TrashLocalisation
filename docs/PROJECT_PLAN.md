@@ -27,7 +27,7 @@
 |---|---|---|
 | AS DDS (24/11) | QoS profiles, deadline QoS, `cyclonedds.xml` | S0–S1 |
 | AS URDF/sim (01/12) | OAK-D Pro URDF extensions + can world | S1 |
-| AS Architectures/BT (08/12) | BT replaces FSM (likely BehaviorTree.CPP + Groot2, as last year) | S2 |
+| AS Architectures/BT (08/12) | Behaviour tree (likely BehaviorTree.CPP + Groot2, as last year) | S2 |
 | AS Braitenberg (15/12) | Approach as a Braitenberg vehicle (lab PDF already available) | S2–S3 |
 | AS SLAM/planning (05/01) | Cartographer map + Nav2 goal to the localised can (lab PDF already available) | S2 map · S3 Nav2 |
 | AS micro-ROS (12/01) | **Backlog**: no microcontroller, last lesson. Ask the professor whether a documented design counts | — |
@@ -70,8 +70,7 @@ Moved: [architecture.md](architecture.md) (this repo) and EdgeTrash `docs/protoc
 - Measured 27/11 on the dev VM (VirtualBox, 4 vCPU, no 3D, code at `6400690`): HSV detector `infer_ms` 1–10; `yolov8n-coco-640-fp32-onnx` 90–440 ms (~2.3 Hz), and it labels our red cylinder "airplane" (COCO has no can class). Gazebo real-time factor 0.24–0.28 (see `problems.md`). Localiser sanity check: depth follows the robot's motion, not ground truth (#12).
 
 ## 7. Behaviour
-- **FSM first** (SEARCH → DETECTED → APPROACH → ARRIVED → DONE → SEARCH), building on the lab's `turtlebot3_fsm` + `lidar_utils`, **because** it's known, fast to get working, and gives a comparison point.
-- **BT after the 08/12 lecture**, **because** it's a lecture we must cover. Library per the lecture. Evidence points to BehaviorTree.CPP + Groot2 (what Nav2 uses, and what last year's TurtleShot used). FSM kept in the docs as the comparison.
+- **Behaviour tree only, no FSM** (team, 09/12), **because** we'd rather build one architecture well than two half-way, and the BT is the 08/12 lecture. Library per the lecture. Evidence points to BehaviorTree.CPP + Groot2 (what Nav2 uses, and what last year's TurtleShot used). FSMs are lectured on 05/01: the report says in words why a BT, no FSM code.
 - Approach = visual servoing (centre the bbox, depth for distance), written as a **Braitenberg vehicle** (bbox offset = "light sensor", excitatory wiring = attraction), **because** that covers the 15/12 lecture for almost no extra code.
 - **SLAM/Nav2 (thin)**: Cartographer map of the test room + a Nav2 goal sent to the localised can when it's out of direct reach, **because** it covers the 05/01 lecture. The lab PDF (`Workshop_FSM_SLAM.pdf`) already gives the commands.
 - **Sensor fusion (cheap)**: cross-check the depth-camera distance against the lidar beam in the same direction, **because** the EAI brief mentions fusion and it catches bad depth readings.
@@ -136,7 +135,7 @@ Moved: EdgeTrash `docs/protocol.md` (requirements, variables, metrics, setup). T
 |---|---|---|---|
 | S0 | 25/11–30/11 | EAI 25/11 | Desk only: spec sheets, protocol steps 1–3, model choice from docs, onboarding |
 | S1 | 01/12–07/12 | AS 01/12 · EAI 02/12 | Interfaces + robot check + first sim pieces · hands-on hello-worlds + idle power + dataset v0 + model A |
-| S2 | 08/12–14/12 | AS 08/12 (BT) · EAI 09/12 (NXP lab) | FSM → BT, NN in the loop, SLAM map, real-robot bringup · harness + power |
+| S2 | 08/12–14/12 | AS 08/12 (BT) · EAI 09/12 (NXP lab) | BT, NN in the loop, SLAM map, real-robot bringup · harness + power |
 | S3 | 15/12–21/12 | AS 15/12 · EAI 16/12 (ONNX RT) | Measure + sim demo: L2, Nav2, fusion, speed/energy matrix, model A on accelerators |
 | — | 22/12–04/01 | — | Break, no work |
 | S4 | 05/01–06/01 | AS 05/01 (SLAM) · EAI 06/01 (TVM) | Real-robot tuning + video, 5-rep runs, plots, results |
@@ -181,7 +180,7 @@ GitHub flow, ADRs, problems log: [CONTRIBUTING.md](../CONTRIBUTING.md). Sprint r
 - **URDF / TF2**: robot description (links, joints, sensors) / live tree of frames. We need it to turn "can at pixel (u,v) + depth" into "can at (x,y) in `odom`".
 - **gz ↔ ROS bridge**: Gazebo topics aren't ROS topics; `turtlebot3_bridge.yaml` maps them. A new sensor (camera_info) needs a sensor in the URDF **and** a bridge entry.
 - **QoS**: per-topic delivery rules. Keep last 1 = always the latest frame. Best effort = may drop messages (it stalled on our images, ADR 0003). Deadline = alarm if detections arrive too late.
-- **FSM vs BT**: FSM = states + transitions, simple, but grows messy. BT = tree of reusable tasks, easier to extend (safety, retries). We build both and compare.
+- **FSM vs BT**: FSM = states + transitions, simple, but grows messy. BT = tree of reusable tasks, easier to extend (safety, retries). We build the BT only (§7).
 - **rosbag record/replay**: record sensor topics once, replay identically. Same input on every device = fair comparison.
 - **Sim time vs wall time**: Gazebo has its own clock. Latency must be measured in wall time, so no `use_sim_time` in benchmarks.
 - **p50 / p95 / p99**: half / 95% / 99% of runs are faster than this. The robot suffers from the slow tail, not from the average.
