@@ -100,7 +100,7 @@ class ApproachNode(Node):
         self.p = {name: self.param(name) for name in GAINS}
         self.cone = self.param("front_cone")
         self.timeout = self.param("target_timeout")
-        self.pickup_s = self.param("pickup_s")
+        self.pickup_s = self.param("pickup_s") + self.param("pickup_margin")
         self.target, self.target_time, self.ahead = None, None, math.inf
         self.state, self.pose = State.SWEEP, None
         self.points = lane_points(self.param("surface_x"), self.param("surface_y"), self.param("lane_width"))

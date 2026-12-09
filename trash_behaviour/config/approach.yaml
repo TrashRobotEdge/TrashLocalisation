@@ -16,6 +16,7 @@ trash_behaviour:
     stop_dist: 0.3        # m from the camera: "arrived"
     arrive_tol: 0.03      # m, PICKUP starts this close to stop_dist (the P-controller only creeps up to it)
     pickup_s: 10.0        # s stopped at the can = picked (no claw). The mission launch passes sim_scoring.yaml's value
+    pickup_margin: 1.0    # s added to pickup_s: the robot takes a moment to stand still, the runner counts from there
     safety_dist: 0.2      # m, lidar stop. The lidar (~0.18 m high) doesn't see cans, only taller things
     front_cone: 0.35      # rad (~20 deg) each side of straight ahead
     target_topic: /trash/target
