@@ -46,7 +46,7 @@ class LocalizerNode(Node):
     def __init__(self):
         super().__init__("trash_localizer", automatically_declare_parameters_from_overrides=True)
         self.hfov = self.param("hfov")
-        self.depth = None
+        self.depth_msg = None
         self.pub = self.create_publisher(PoseStamped, self.param("target_topic"), 1)
         self.create_subscription(Image, self.param("depth_topic"), self.on_depth, 1)  # reliable, newest only
         self.create_subscription(Detection2DArray, self.param("detections_topic"), self.on_detections, 1)
@@ -55,22 +55,22 @@ class LocalizerNode(Node):
         return self.get_parameter(name).value  # raises if config/localizer.yaml lacks it
 
     def on_depth(self, msg: Image):
-        self.depth = msg  # keep only the latest; converted when a detection needs it
+        self.depth_msg = msg  # keep only the latest; converted when a detection needs it
 
     def on_detections(self, msg: Detection2DArray):
-        if self.depth is None:
+        if self.depth_msg is None:
             return
-        scored = [(d.results[0].hypothesis.score, d) for d in msg.detections if d.results]  # weak ones: dropped by the detector (conf)
-        if not scored:
+        # weak ones are already dropped by the detector (conf)
+        best = max((d for d in msg.detections if d.results), key=lambda d: d.results[0].hypothesis.score, default=None)
+        if best is None:
             return
-        best = max(scored, key=lambda sd: sd[0])[1]
         b = best.bbox
-        point = box_to_point((b.center.position.x, b.center.position.y, b.size_x, b.size_y), depth_to_array(self.depth), self.hfov)
+        point = box_to_point((b.center.position.x, b.center.position.y, b.size_x, b.size_y), depth_to_array(self.depth_msg), self.hfov)
         if point is None:
             return
         target = PoseStamped()
         target.header.stamp = msg.header.stamp  # image time, kept for the latency measure (#24)
-        target.header.frame_id = self.depth.header.frame_id
+        target.header.frame_id = self.depth_msg.header.frame_id
         target.pose.position.x, target.pose.position.y, target.pose.position.z = point
         target.pose.orientation.w = 1.0
         self.pub.publish(target)
