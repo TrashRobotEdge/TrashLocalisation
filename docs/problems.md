@@ -95,3 +95,9 @@ One entry per real problem. The professor grades the **diagnosis and alternative
 - **Diagnosis:** `--symlink-install` keeps a link to every installed file. The link to the old name is left dangling in `build/` and `install/`, and colcon trips on it.
 - **Alternatives:** keep the old name · rebuild everything from scratch · delete only that package's build and install dirs.
 - **Chosen:** `rm -rf build/trash_bringup install/trash_bringup` in the workspace, then build again (or re-run `scripts/setup.sh`), because it's one package and takes seconds. Same fix for any renamed or deleted file in a package.
+
+### 2026-12-09: detector crashes when started through `mission.launch.py`
+- **Symptom:** `TypeError: '<=' not supported between instances of 'str' and 'int'` in `detector_node.py` `due()`; no detections. `sim.launch.py` alone is fine, and so is `mission_run` (it passes `max_rate_hz`).
+- **Diagnosis:** launch arguments are global. `mission.launch.py` declared `max_rate_hz` with an empty default, so that `""` won over the real default declared in the included `sim.launch.py`, and reached the node as a string.
+- **Alternatives:** type the parameter in the launch (`ParameterValue`, but `""` still isn't a float) · make the detector accept strings · give `mission.launch.py` the real default.
+- **Chosen:** the real default (from `detector.yaml`), because the empty one was the cause and it removes an `if`.
