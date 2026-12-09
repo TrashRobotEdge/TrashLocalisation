@@ -2,6 +2,6 @@ trash_detector:
   ros__parameters:
     # variant: set by the launch argument (trash_bringup sim.launch.py variant:=...)
     conf: 0.25                           # min score kept
-    max_rate_hz: 0.0                     # cap on processed images per second, 0 = every image. Robot: R1 (EdgeTrash bench/mission.py). Also the sim default
+    max_rate_hz: 0.0                     # Hz, 0 = every image. Robot: R1 from EdgeTrash bench/mission.py. Launch arg max_rate_hz overrides it.
     image_topic: rgb_camera/image
     detections_topic: /trash/detections
