@@ -3,7 +3,7 @@
 A TurtleBot3 Burger + OAK-D Pro that **finds and approaches trash** (rung 1: Coca-Cola cans).
 Autonomous Systems project (Université Côte d'Azur, G. Rocher). Edge AI counterpart: **[EdgeTrash](https://github.com/TrashRobotEdge/EdgeTrash)** (models, benchmark).
 
-> **Status: baseline.** The whole loop runs in sim, crude on purpose ([ADR 0004](docs/decisions/0004-baseline-scope.md)): each issue improves one piece.
+> **Status: baseline.** Detection and localisation run in sim, crude on purpose ([ADR 0004](docs/decisions/0004-baseline-scope.md)): each issue improves one piece. No behaviour yet: the robot doesn't move until the behaviour tree (#18) lands.
 > Board: https://github.com/orgs/TrashRobotEdge/projects/1 · Plan: [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)
 
 ## Packages
@@ -12,7 +12,6 @@ Autonomous Systems project (Université Côte d'Azur, G. Rocher). Edge AI counte
 | `trash_description` | Gazebo can world + sim launch (our URDF extensions come in #8, #9) | ament_cmake (data only) |
 | `trash_detector` | Image → detections. Thin wrapper around EdgeTrash's `edgetrash` library, model = `variant` | ament_python |
 | `trash_localizer` | Best detection + depth → 3D target (camera frame; `odom` in #13) | ament_python |
-| `trash_behaviour` | Approach + lidar stop (P-controller → FSM #15 → BT #18) | ament_python |
 | `trash_bringup` | Launch files + scored sim missions | ament_python |
 
 ## Install (Ubuntu 22.04, ROS2 Humble, CycloneDDS)
@@ -36,7 +35,7 @@ Our workspace is `~/trash_ws` (set `WS` for another path, no spaces). The course
 ## Run
 ```bash
 ros2 launch trash_bringup sim.launch.py                    # NN: yolov8n COCO (no can class yet)
-ros2 launch trash_bringup sim.launch.py variant:=hsv-red   # colour threshold: drives to the red can
+ros2 launch trash_bringup sim.launch.py variant:=hsv-red   # colour threshold: finds the red can
 ```
 All arguments and the scored mission runs: [trash_bringup/README.md](trash_bringup/README.md). What you should see: [DEMO.md](DEMO.md).
 

@@ -12,5 +12,5 @@ How: highest-score box (the detector's `conf` already dropped weak ones) → med
 
 **How to change it**
 - Values, topics: `config/localizer.yaml`.
-- Real intrinsics from `camera_info` instead of `hfov`: #8. Accuracy check and frame question: #12. Target in `odom` with TF2: #13 (update `trash_behaviour` too).
+- Real intrinsics from `camera_info` instead of `hfov`: #8. Accuracy check and frame question: #12. Target in `odom` with TF2: #13.
 - The maths is in `box_to_point()`, tested in `test/test_localizer.py`.

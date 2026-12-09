@@ -27,10 +27,14 @@ Option 2. The baseline is plumbing: one command, every node exists and talks to 
 | Sim camera | Professor's mount pose, no depth noise | #9 |
 | Detector | COCO yolov8n (no can class: calls the cylinder "airplane"), or `hsv-red` with default thresholds | #17 (model A), #11 (HSV tuning) |
 | Localiser | Median depth in the box, camera frame, accuracy not measured | #12 (accuracy + frames), #13 (`odom`) |
-| Behaviour | One P-controller, implicit states | #15 (FSM), #18–#19 (BT), #20 (Braitenberg) |
-| Safety | Lidar front cone, untested against obstacles | #16 |
+| Behaviour | One P-controller, implicit states. Removed 09/12 (Update below) | #18–#19 (BT), #20 (Braitenberg) |
+| Safety | Lidar front cone, untested against obstacles. Removed with the behaviour | #16 |
 | DDS | Defaults, reliable keep-last-1 | #27 (`cyclonedds.xml`, deadline) |
 
 ## Consequences
 - Changing a piece = change its node or YAML, rerun `ros2 launch trash_bringup sim.launch.py`. Each package README says where.
 - Measured on the dev VM (27/11, `variant:=hsv-red`): the robot approaches the cylinder and stops with the target at 0.30 m (`stop_dist`). Numbers in `docs/PROJECT_PLAN.md` §6.
+
+## Update 09/12/2026: behaviour removed
+- `trash_behaviour` is deleted: the P-controller, the FSM built on it (sweep, pickup, resume) and the lidar stop. The sim runs detector + localiser only, the robot doesn't move.
+- **Because:** we're still designing the behaviour tree (#18–#19). A working FSM in `main` pre-empts that design: it would get tuned instead of replaced. Git keeps it (last version: `0cd3fde`).

@@ -5,7 +5,6 @@
 Same seed = same placement. Distances: config/sim_scoring.yaml.
 """
 
-import math
 import os
 import tempfile
 
@@ -26,8 +25,6 @@ def mission(context):
     sim = os.path.join(get_package_share_directory("trash_bringup"), "launch", "sim.launch.py")
     # sim.launch.py joins world onto trash_description/worlds/: an absolute path replaces it (os.path.join)
     args = {"world": world, "variant": arg("variant"), "rviz": arg("rviz"), "gui": arg("gui")}
-    # the robot sweeps the floor the world builds and waits as long as the runner scores
-    args |= {"surface_x": f"{math.sqrt(surface):g}", "surface_y": f"{math.sqrt(surface):g}", "pickup_s": str(load_config()["pickup_s"])}
     args["max_rate_hz"] = arg("max_rate_hz")
     return [IncludeLaunchDescription(PythonLaunchDescriptionSource(sim), launch_arguments=args.items())]
 

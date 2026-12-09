@@ -13,5 +13,5 @@ can_length: 0.115     # m, ~33 cl can: same as trash_description/models/coke_can
 pickup_s: 10.0        # s stopped in front of a can = picked (team 02/12, no claw)
 pickup_radius: 0.45   # m from base_link to the can centre: stop_dist 0.3 m is from the camera, ahead of base_link
 stop_speed: 0.01      # m/s, below this the robot counts as stopped...
-stop_turn: 0.05       # rad/s ...if it isn't turning either (SWEEP/RESUME turn in place)
+stop_turn: 0.05       # rad/s ...if it isn't turning either (turning in place isn't a stop)
 max_min: 60.0         # sim minutes before the run is cut: the autonomy limit

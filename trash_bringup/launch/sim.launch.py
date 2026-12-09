@@ -1,7 +1,6 @@
-"""The whole baseline in sim: world + robot + detector + localiser + approach.
+"""The baseline in sim: world + robot + detector + localiser. No behaviour node yet: the robot doesn't move.
 
     ros2 launch trash_bringup sim.launch.py [variant:=hsv-red] [max_rate_hz:=7.5] [world:=cans.sdf] [rviz:=true] [gui:=false]
-    [surface_x:=6] [surface_y:=6] [pickup_s:=10]   (what the robot sweeps and waits; mission.launch.py sets them)
 
 Node settings live in each package's config/*.yaml; only the switches are launch arguments.
 """
@@ -15,7 +14,6 @@ from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
-from launch_ros.parameter_descriptions import ParameterValue
 
 
 def config(package, name):
@@ -25,8 +23,6 @@ def config(package, name):
 def generate_launch_description():
     sim = os.path.join(get_package_share_directory("trash_description"), "launch", "sim.launch.py")
     sim_time = {"use_sim_time": True}
-    with open(config("trash_behaviour", "approach.yaml"), encoding="utf-8") as f:
-        sweep = yaml.safe_load(f)["trash_behaviour"]["ros__parameters"]
     with open(config("trash_detector", "detector.yaml"), encoding="utf-8") as f:  # its value is the default: one place to change it
         max_rate_hz = yaml.safe_load(f)["trash_detector"]["ros__parameters"]["max_rate_hz"]
 
@@ -39,9 +35,6 @@ def generate_launch_description():
             ),
             DeclareLaunchArgument("max_rate_hz", default_value=str(max_rate_hz), description="detector rate cap, 0 = every image"),
             DeclareLaunchArgument("world", default_value="cans.sdf"),
-            DeclareLaunchArgument("surface_x", default_value=str(sweep["surface_x"]), description="m, floor size the robot sweeps"),
-            DeclareLaunchArgument("surface_y", default_value=str(sweep["surface_y"])),
-            DeclareLaunchArgument("pickup_s", default_value=str(sweep["pickup_s"]), description="s stopped at a can"),
             DeclareLaunchArgument("rviz", default_value="false"),
             DeclareLaunchArgument("gui", default_value="true"),
             IncludeLaunchDescription(
@@ -67,16 +60,6 @@ def generate_launch_description():
                 executable="localizer",
                 output="screen",
                 parameters=[config("trash_localizer", "localizer.yaml"), sim_time],
-            ),
-            Node(
-                package="trash_behaviour",
-                executable="approach",
-                output="screen",
-                parameters=[
-                    config("trash_behaviour", "approach.yaml"),
-                    {name: ParameterValue(LaunchConfiguration(name), value_type=float) for name in ("surface_x", "surface_y", "pickup_s")},
-                    sim_time,
-                ],
             ),
         ]
     )
