@@ -1,11 +1,12 @@
-"""Baseline behaviour (ADR 0004): search -> turn to the target and drive -> stop. Lidar stop overrides.
+"""Baseline behaviour (ADR 0004) as a small FSM: SEARCH -> APPROACH -> ARRIVED. Lidar stop overrides.
 
-One P-controller with implicit states. The real FSM is #15, the behaviour tree #18-#19.
+Plain Enum + next_state(): the lab's turtlebot3_fsm is a node with int states, nothing to reuse. The behaviour tree is #18-#19.
 Target in the camera optical frame (x right, z forward) until #13 moves it to odom.
 """
 
 import math
 import signal
+from enum import Enum, auto
 
 import numpy as np
 import rclpy
@@ -14,7 +15,7 @@ from rclpy.node import Node
 from rclpy.signals import SignalHandlerOptions
 from sensor_msgs.msg import LaserScan
 
-GAINS = ("search_turn", "k_turn", "k_drive", "max_drive", "stop_dist", "safety_dist")
+GAINS = ("search_turn", "k_turn", "k_drive", "max_drive", "stop_dist", "arrive_tol", "safety_dist")
 
 
 def front_min(scan: LaserScan, cone: float) -> float:
@@ -26,10 +27,27 @@ def front_min(scan: LaserScan, cone: float) -> float:
     return float(r[ok].min()) if ok.any() else math.inf
 
 
-def command(target, ahead: float, p: dict) -> tuple[float, float]:
-    """target = (x, z) in metres or None, ahead = front_min() -> (linear m/s, angular rad/s)."""
+class State(Enum):
+    SEARCH = auto()
+    APPROACH = auto()
+    ARRIVED = auto()
+
+
+def next_state(state: State, target, p: dict) -> State:
+    """target = (x, z) or None. ARRIVED holds while the target stays in view, so it doesn't flicker at stop_dist."""
     if target is None:
-        return 0.0, p["search_turn"]  # search: turn on the spot
+        return State.SEARCH
+    if state is State.ARRIVED or target[1] <= p["stop_dist"] + p["arrive_tol"]:
+        return State.ARRIVED
+    return State.APPROACH
+
+
+def command(state: State, target, ahead: float, p: dict) -> tuple[float, float]:
+    """-> (linear m/s, angular rad/s) for this state. target = (x, z) in metres, ahead = front_min()."""
+    if state is State.SEARCH:
+        return 0.0, p["search_turn"]  # turn on the spot
+    if state is State.ARRIVED:
+        return 0.0, 0.0
     x, z = target
     angular = -p["k_turn"] * math.atan2(x, z)  # target on the right (x > 0) -> turn right (negative z)
     linear = min(max(p["k_drive"] * (z - p["stop_dist"]), 0.0), p["max_drive"])
@@ -45,6 +63,7 @@ class ApproachNode(Node):
         self.cone = self.param("front_cone")
         self.timeout = self.param("target_timeout")
         self.target, self.target_time, self.ahead = None, None, math.inf
+        self.state = State.SEARCH
         self.pub = self.create_publisher(Twist, self.param("cmd_vel_topic"), 1)
         self.create_subscription(PoseStamped, self.param("target_topic"), self.on_target, 1)
         self.create_subscription(LaserScan, self.param("scan_topic"), self.on_scan, 1)
@@ -62,7 +81,12 @@ class ApproachNode(Node):
 
     def tick(self):
         fresh = self.target_time is not None and (self.get_clock().now() - self.target_time).nanoseconds < self.timeout * 1e9
-        linear, angular = command(self.target if fresh else None, self.ahead, self.p)
+        target = self.target if fresh else None
+        new = next_state(self.state, target, self.p)
+        if new is not self.state:
+            self.get_logger().info(f"{self.state.name} -> {new.name}")
+            self.state = new
+        linear, angular = command(self.state, target, self.ahead, self.p)
         cmd = Twist()
         cmd.linear.x, cmd.angular.z = linear, angular
         self.pub.publish(cmd)

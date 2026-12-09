@@ -8,6 +8,7 @@ trash_behaviour:
     k_drive: 0.5          # m/s per m of distance left
     max_drive: 0.1        # m/s (TB3 Burger max is 0.22)
     stop_dist: 0.3        # m from the camera: "arrived"
+    arrive_tol: 0.03      # m, ARRIVED this close to stop_dist (the P-controller only creeps up to it)
     safety_dist: 0.2      # m, lidar stop. The lidar (~0.18 m high) doesn't see cans, only taller things
     front_cone: 0.35      # rad (~20 deg) each side of straight ahead
     target_topic: /trash/target
