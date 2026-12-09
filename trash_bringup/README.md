@@ -6,7 +6,7 @@ One command for the whole system.
 ros2 launch trash_bringup sim.launch.py [variant:=hsv-red] [max_rate_hz:=7.5] [world:=cans.sdf] [rviz:=true]
 ```
 
-Starts `trash_description`'s sim, then `trash_detector`, `trash_localizer` and `trash_behaviour`, each with its `config/*.yaml` and sim time.
+Starts `trash_description`'s sim, then `trash_detector` and `trash_localizer`, each with its `config/*.yaml` and sim time. No behaviour node yet (BT: #18), so nothing publishes `cmd_vel`.
 
 **Mission** (#10): the same, in an open square floor with walls and N cans at seeded random positions (same seed = same placement).
 
@@ -23,8 +23,10 @@ ros2 run trash_bringup mission_run --surface 36 --cans 5 --seed 0 [--max-rate 7.
 ros2 run trash_bringup mission_matrix short     # then: full
 ```
 
+Until the behaviour tree lands, a scored run picks nothing and ends at the time limit.
+
 Row: surface, cans, seed, variant, detector rate cap, picked, missed, false pickups, sim and wall minutes, real-time factor, how it ended, commit. Never speed the sim up: the detector's latency is wall-clock, so a faster sim means a slower robot. Scoring settings: `config/sim_scoring.yaml`. Lists: `config/missions_short.yaml` (first, to trim) and `config/missions_full.yaml`; an optional `max_rate_hz: [...]` list runs each mission at every cap (#74).
 
 **How to change it**
 - Node settings belong in each package's YAML, not here. Only switches are launch arguments (`variant`, `max_rate_hz`, `world`, `rviz`, `gui`).
-- Real robot launch: #34, #35. `cyclonedds.xml` and a `behaviour` (fsm/bt) argument: #27.
+- Real robot launch: #34, #35. `cyclonedds.xml`: #27.
