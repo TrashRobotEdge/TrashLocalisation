@@ -59,14 +59,8 @@ def box(name: str, x: float, y: float, sx: float, sy: float, h: float) -> str:
 
 
 def can(i: int, x: float, y: float, cfg: dict) -> str:
-    r, length = cfg["can_radius"], cfg["can_length"]
-    geometry = f"<geometry><cylinder><radius>{r}</radius><length>{length}</length></cylinder></geometry>"
-    return (
-        f'    <model name="can_{i}"><static>true</static><pose>{x:.3f} {y:.3f} {length / 2:.4f} 0 0 0</pose><link name="link">\n'
-        f'      <collision name="collision">{geometry}</collision>\n'
-        f'      <visual name="visual">{geometry}<material><ambient>0.8 0 0 1</ambient><diffuse>0.8 0 0 1</diffuse></material></visual>\n'
-        "    </link></model>\n"
-    )
+    z = cfg["can_length"] / 2
+    return f"    <include><name>can_{i}</name><uri>model://coke_can</uri><pose>{x:.3f} {y:.3f} {z:.4f} 0 0 0</pose></include>\n"
 
 
 def world_sdf(surface_m2: float, n: int, seed: int, cfg: dict) -> str:

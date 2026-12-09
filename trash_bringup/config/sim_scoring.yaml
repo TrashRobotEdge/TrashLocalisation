@@ -7,8 +7,7 @@ wall_clearance: 0.15  # m, no can closer to a wall (the robot must be able to re
 min_gap: 0.3          # m between can centres, so two cans don't count as one pickup
 robot_clearance: 0.5  # m, no can on top of the spawn point
 wall_height: 0.3      # m, above the lidar (~0.18 m) so the safety stop sees the walls
-can_radius: 0.033     # m, ~33 cl can, same red cylinder as cans.sdf
-can_length: 0.115
+can_length: 0.115     # m, ~33 cl can: same as trash_description/models/coke_can (sets the spawn height)
 
 # Mission runner (#72): how a run is scored
 pickup_s: 10.0        # s stopped in front of a can = picked (team 02/12, no claw)
