@@ -1,5 +1,5 @@
-# Full sim (#75): every surface x can count x 3 placements (EdgeTrash bench/mission.yaml), ~27 h of sim time
-# before trimming. Trim it after the short sim (#74), with the reason in docs/journal/.
+# Full sim (#75): every surface x can count x 3 placements (EdgeTrash bench/mission.yaml), ~27 h of sim time (estimate)
+# before trimming. Trim it after the short sim (#74), with the reason in docs/problems.md.
 surfaces_m2: [9, 36, 100]
 cans: [0, 1, 5, 10, 20, 50, 100]
 seeds: [0, 1, 2]

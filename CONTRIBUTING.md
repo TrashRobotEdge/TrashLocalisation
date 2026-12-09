@@ -11,7 +11,7 @@
 **Every decision has a written "because".**
 - Decision → ADR in `docs/decisions/` (copy `0000-template.md`, next number). Both repos number their ADRs from 0001: across repos, write "TL ADR 0001" / "ET ADR 0001".
 - Something broke → `docs/problems.md`: symptom → diagnosis → alternatives (the professor grades this).
-- Weekly → `docs/journal/sprint-N.md` (also our prep for the professor's review).
+- Weekly sprint review (15 min), also our prep for the professor's review. No notes file.
 
 **Never commit:** model files (`.pt .onnx .tflite .hef .blob`), datasets, rosbags, `build/ install/ log/`, Windows `Zone.Identifier` files.
 Big files go to GitHub Releases (or the shared drive) with a checksum and a download script.
