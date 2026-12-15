@@ -1,0 +1,66 @@
+trash_behaviour:
+  ros__parameters:
+    tick_period: 0.1             # s (10 Hz, sim time)
+    battery_low: 0.25            # go home below this. Fixed and prudent; distance-based later
+    battery_full: 0.90           # leave the charger at this level (hysteresis)
+    home_tolerance: 0.15         # m
+    can_approach_distance: 0.35  # m from the can: scored within pickup_radius 0.45 (trash_bringup sim_scoring.yaml)
+    pickup_s: 12.0               # s stopped in front of the can. sim_scoring.yaml pickup_s (10) + margin: mission_run
+                                 # starts counting once odom says stopped, after the robot has braked (problems.md 15/12)
+    turn_away_s: 4.0             # s turning on the spot after a pickup (~half a turn): the lidar doesn't see cans
+    max_linear: 0.15             # m/s (Burger max 0.22)
+    max_angular: 1.5             # rad/s (Burger max 2.84)
+    wander_radius: 8.0           # m around the start. Mission walls bound the floor; this only matters in an open world
+    picked_radius: 0.5           # m: a target this close to a handled can is ignored
+    target_timeout: 2.0          # s: older detections are ignored
+    max_target_range: 1.8        # m: a new can is locked only this close (far: depth includes the wall behind it)
+    refine_bearing_deg: 15.0     # a closer measurement within ±this of the locked can's direction replaces it
+    refine_radius: 0.3           # m: a measurement this close to the locked can always replaces it (= mission min_gap)
+    target_transform: manual     # manual | tf (see ros_robot.py). /trash/target is in the camera frame until #13
+    camera_x_offset: 0.0925      # m ahead of base_link (manual mode): professor's URDF, 0.023 + 0.0435 + 0.026 (supports + camera)
+    can_radius: 0.033            # m: the localiser measures the can's front surface, the tree wants its centre
+    odom_topic: odom
+    battery_topic: battery_state
+    blocked_topic: /trash/safety/blocked
+    target_topic: /trash/target
+    cmd_topic: /trash/cmd_vel_raw
+    charging_topic: /trash/charging
+    picked_topic: /trash/picked
+
+obstacle_detector:
+  ros__parameters:
+    scan_topic: scan
+    blocked_topic: /trash/safety/blocked
+    stop_distance: 0.35          # m: blocked under this, in ±stop_half_angle_deg
+    stop_half_angle_deg: 30.0
+    clear_distance: 0.55         # m: clear again over this, in ±clear_half_angle_deg (hysteresis)
+    clear_half_angle_deg: 45.0
+
+safety_filter:
+  ros__parameters:
+    scan_topic: scan
+    cmd_in_topic: /trash/cmd_vel_raw
+    cmd_out_topic: cmd_vel
+    stop_distance: 0.25          # m: last-resort stop, closer than the tree's own (obstacle_detector)
+    half_angle_deg: 30.0
+    max_linear: 0.22             # Burger limits
+    max_angular: 2.84
+    watchdog: 0.5                # s without command or scan → stop
+
+fake_battery:
+  ros__parameters:
+    battery_topic: battery_state
+    odom_topic: odom
+    charging_topic: /trash/charging
+    initial: 1.0                 # trash_bringup battery_initial:=0.3 to see the robot go home and charge
+    drain_per_meter: 0.005       # 0.5 % per metre: ~150 m before going home, so scored runs rarely charge
+    charge_rate: 0.05            # 5 % per second (sim time)
+
+fake_cans:
+  ros__parameters:
+    target_topic: /trash/target
+    odom_topic: odom
+    picked_topic: /trash/picked
+    cans: [1.5, 1.0, -1.0, 1.0, 0.5, -1.5, -1.5, -0.5]   # x1, y1, x2, y2, ... in odom. Off the line y=0: cans.sdf has a real can at (1, 0)
+    camera_range: 1.5            # m
+    fov_deg: 60.0                # HFOV 1.047 rad, like the sim OAK-D Pro

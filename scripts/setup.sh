@@ -28,7 +28,7 @@ APT=(
   git curl build-essential python3-venv python3-colcon-common-extensions
   ros-humble-rmw-cyclonedds-cpp ros-humble-ros-gz
   ros-humble-cartographer ros-humble-cartographer-ros ros-humble-navigation2 ros-humble-nav2-bringup
-  ros-humble-vision-msgs
+  ros-humble-vision-msgs ros-humble-py-trees
 )
 
 say() { printf '\n== %s\n' "$*"; }
