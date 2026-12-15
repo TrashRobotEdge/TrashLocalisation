@@ -3,7 +3,7 @@
 A TurtleBot3 Burger + OAK-D Pro that **finds and approaches trash** (rung 1: Coca-Cola cans).
 Autonomous Systems project (Université Côte d'Azur, G. Rocher). Edge AI counterpart: **[EdgeTrash](https://github.com/TrashRobotEdge/EdgeTrash)** (models, benchmark).
 
-> **Status: baseline.** Detection and localisation run in sim, crude on purpose ([ADR 0004](docs/decisions/0004-baseline-scope.md)): each issue improves one piece. No behaviour yet: the robot doesn't move until the behaviour tree (#18) lands.
+> **Status: baseline.** Detection and localisation run in sim, crude on purpose ([ADR 0004](docs/decisions/0004-baseline-scope.md)): each issue improves one piece. The behaviour tree (#18) searches, approaches cans, goes home to charge, behind a lidar safety filter.
 > Board: https://github.com/orgs/TrashRobotEdge/projects/1 · Plan: [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)
 
 ## Packages
@@ -12,6 +12,7 @@ Autonomous Systems project (Université Côte d'Azur, G. Rocher). Edge AI counte
 | `trash_description` | Gazebo can world + sim launch (our URDF extensions come in #8, #9) | ament_cmake (data only) |
 | `trash_detector` | Image → detections. Thin wrapper around EdgeTrash's `edgetrash` library, model = `variant` | ament_python |
 | `trash_localizer` | Best detection + depth → 3D target (camera frame; `odom` in #13) | ament_python |
+| `trash_behaviour` | Behaviour tree (py_trees, [ADR 0005](docs/decisions/0005-bt-library-py-trees.md)) + lidar safety filter + sim fake battery | ament_python |
 | `trash_bringup` | Launch files + scored sim missions | ament_python |
 
 ## Install (Ubuntu 22.04, ROS2 Humble, CycloneDDS)
@@ -36,6 +37,7 @@ Our workspace is `~/trash_ws` (set `WS` for another path, no spaces). The course
 ```bash
 ros2 launch trash_bringup sim.launch.py                    # NN: yolov8n COCO (no can class yet)
 ros2 launch trash_bringup sim.launch.py variant:=hsv-red   # colour threshold: finds the red can
+ros2 launch trash_bringup sim.launch.py fake_cans:=true battery_initial:=0.3   # the tree alone: virtual cans, goes home to charge
 ```
 All arguments and the scored mission runs: [trash_bringup/README.md](trash_bringup/README.md). What you should see: [DEMO.md](DEMO.md).
 
