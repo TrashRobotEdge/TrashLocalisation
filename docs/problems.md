@@ -9,6 +9,41 @@ One entry per real problem. The professor grades the **diagnosis and alternative
 - **Alternatives:** options considered
 - **Chosen:** what we did, because …
 
+### 2026-12-09: the robot leaves the charger at 21 % and comes straight back (#18)
+- **Symptom:** in the standalone tree sim, after going home at 19 %, the robot left again at 21 %, dropped under 20 % a few ticks later and turned back: it never charged.
+- **Diagnosis:** the root is a reactive sequence, so "Is battery level > ε ?" is re-checked every tick, also while charging. With a single threshold it succeeds as soon as the battery passes ε and pre-empts Charge.
+- **Alternatives:** a non-reactive (memory) sequence for the battery branch, which would also stop obstacle checks while going home · Charge decides alone and the condition is dropped · two thresholds.
+- **Chosen:** two thresholds (hysteresis): ε on a mission, `battery_full` while a `charging` flag set by Charge is on, because it keeps the safety checks reactive and each condition stays one comparison.
+
+### 2026-12-09: charge mode never ends once the battery comes from a topic (#18)
+- **Symptom:** in a ROS-free run of the node logic, after charging to 90 % the `charging` flag stayed on: the robot would have gone back to charge at 89 %.
+- **Diagnosis:** Charge cleared the flag in `update()`. With the battery read from `battery_state` before the tick, "Is battery level > ε ?" sees 90 % first, succeeds, and the fallback never ticks Charge again: py_trees calls `terminate(INVALID)`, not `update()`. The standalone sim hid it because Charge itself raised the battery inside `update()`.
+- **Chosen:** clear the flag in `Charge.terminate()`, called on success and on pre-emption. Regression test: `test_charge_mode_ends_when_full`.
+
+### 2026-12-15: false pickup against a wall (#18)
+- **Symptom:** `mission_run --surface 9 --cans 3 --seed 0`: cans 1 and 2 picked, then `false pickup at (1.99, 2.31)`, 0.19 m from the wall, no can within 0.45 m. The tree drove there from (1.16, 0.46), more than 2 m away.
+- **Diagnosis:** the target was locked from a far detection. Far away the box is small, so the localiser's median depth includes the wall behind the can and the estimate lands on the wall. The tree never updated a locked target, so it drove past the can (the detector then logged 0 detections: the can had left the field of view).
+- **Alternatives:** a low depth percentile or only red pixels in the localiser (#12) · refine the target with closer measurements · lock only near cans.
+- **Chosen (behaviour side):** lock a new can only within `max_target_range` 1.8 m, and replace the locked target by a closer measurement in the same direction (±15°) or a small correction (< 0.3 m), because each closer look is more accurate. The localiser side stays open for #12.
+
+### 2026-12-15: mission_run never scores the behaviour's pickups (#18)
+- **Symptom:** `mission_run --surface 9 --cans 3 --seed 0 --variant hsv-red`: the tree logged "can picked" three times, but no can was removed and `mission_run` logged neither a pickup nor a false pickup.
+- **Diagnosis:** two causes. (1) Timing: Pick up waited exactly `pickup_s` = 10 s from its start, then turned away. `mission_run` starts counting when odometry is below `stop_speed`, a moment later (braking), so the stop lasted under 10 s and was never scored. (2) Distance: the tree placed the can at camera depth from `base_link`, but the camera is 0.0925 m ahead of `base_link` (professor's URDF) and the depth is the can's front surface (radius 0.033 m): stopping "0.35 m" from that estimate left base_link ~0.475 m from the can's centre, outside `pickup_radius` 0.45 m.
+- **Alternatives:** raise `pickup_radius` (changes the scoring for everyone) · move closer to the can · correct the estimate and add a margin to the stop.
+- **Chosen:** `camera_x_offset` 0.0925 and `can_radius` 0.033 in the conversion, Pick up stop 12 s, because they fix the estimate itself (it also feeds the handled-can list) and leave the scoring untouched.
+
+### 2026-12-15: the robot pushes cans it can't see (#18)
+- **Symptom:** in our Fortress sim (`fake_cans:=true`, `cans.sdf`), the robot drove to a virtual can at (1.5, 0), pushed the world's real can at (1, 0) in front of it, then after "can picked" kept driving into it.
+- **Diagnosis:** the lidar plane is ~0.18 m high and a can is 0.115 m: cans are not obstacles for `obstacle_detector` or the safety filter (architecture.md). After a pickup the robot faces the can 0.35 m away and Move around drives straight on. `sim.launch.py` never deletes the can (only `mission_run` does).
+- **Alternatives:** turn away after a pickup · back up · treat close depth-camera points as obstacles.
+- **Chosen:** Pick up turns on the spot for `turn_away_s` after the stop, because it is one parameter and doesn't change how a pickup is scored (turning isn't a stop). Virtual cans moved off the real can's line. The depth camera as an obstacle sensor stays open.
+
+### 2026-12-15: the robot skims along an obstacle (#18)
+- **Symptom:** in Gazebo (classic `turtlebot3_gazebo`, not yet our Fortress world) with a box in the way, the log alternated Run away / Move around every few seconds for minutes.
+- **Diagnosis:** Run away turned just until the box left the ±30° cone, i.e. onto its edge; Move around then drove a few cm and the box was back in the cone. (Part of that run was also the robot boxed in on purpose by 4 boxes.)
+- **Alternatives:** turn for a fixed angle · turn towards the freer side · Nav2 to go around.
+- **Chosen:** hysteresis in `obstacle_detector`: blocked under 0.35 m in ±30°, clear only over 0.55 m in ±45°, because it is two parameters and keeps Run away simple. Nav2 later.
+
 ### 2026-11-27: `cv_bridge` breaks next to edgetrash (#44)
 - **Symptom:** `CvBridge()` fails with `numpy.core.multiarray failed to import` in a Python that has EdgeTrash's `numpy==2.1.3`.
 - **Diagnosis:** ROS Humble's apt OpenCV/`cv_bridge` are built for Ubuntu's numpy 1.21. `rclpy` and the message packages work with numpy 2 (tested).
